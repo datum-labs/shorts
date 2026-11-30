@@ -1,6 +1,0 @@
-flowchart LR
-  U(["clients"]) -->|"anycast ALB: nearest ready metro"| D
-  U -.->|"NLB: one IPv6 per location"| I
-  D["DFW us-central-1"] <-->|"39 ms"| I["IAD us-east-1"]
-  D <-->|"44 ms"| S["SJC us-west-1"]
-  I <-->|"63 ms"| S

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 84" role="img" aria-label="NSQ, NATS, Kafka and S2 plus Datum" width="640" height="84"><style>.p{fill:#F6F5F1;stroke:#0C1D31;stroke-width:2}.t{fill:#0C1D31;font:700 22px "DejaVu Sans",Verdana,sans-serif}.s{fill:#5B6670;font:400 11px "DejaVu Sans",Verdana,sans-serif}.k{fill:#5B6670;font:700 30px "DejaVu Sans",Verdana,sans-serif}.d{fill:#0C1D31;font:700 30px "DejaVu Sans",Verdana,sans-serif}.l{fill:#E6F59B;stroke:#7C8A2E;stroke-width:2}@media (prefers-color-scheme:dark){.p{fill:#16283D;stroke:#E6F59F}.t{fill:#fff}.s{fill:#98A3AD}.k{fill:#98A3AD}.d{fill:#E6F59F}.l{fill:#E6F59F;stroke:#E6F59F}}</style>
+<g><rect class="p" x="2" y="12" width="104" height="60" rx="12"/><text class="t" x="54" y="40" text-anchor="middle">NSQ</text><text class="s" x="54" y="60" text-anchor="middle">counts nothing</text></g>
+<g><rect class="p" x="118" y="12" width="104" height="60" rx="12"/><text class="t" x="170" y="40" text-anchor="middle">NATS</text><text class="s" x="170" y="60" text-anchor="middle">a majority</text></g>
+<g><rect class="p" x="234" y="12" width="104" height="60" rx="12"/><text class="t" x="286" y="40" text-anchor="middle">Kafka</text><text class="s" x="286" y="60" text-anchor="middle">every replica</text></g>
+<g><rect class="p" x="350" y="12" width="104" height="60" rx="12"/><text class="t" x="402" y="40" text-anchor="middle">S2</text><text class="s" x="402" y="60" text-anchor="middle">one owner</text></g>
+<text class="k" x="474" y="52" text-anchor="middle">+</text>
+<rect class="l" x="496" y="12" width="140" height="60" rx="12"/><text class="d" x="566" y="54" text-anchor="middle" style="fill:#0C1D31;font-size:26px">Datum</text>
+</svg>

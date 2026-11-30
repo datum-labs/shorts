@@ -1,5 +1,0 @@
-flowchart LR
-  A["R3 all in DFW + async mirrors"] -->|"ack 0.74 ms, 21k/s"| A2["lose DFW: writes stop, no acked loss"]
-  L["R3 lopsided DFW, DFW, SJC"] -->|"ack 0.5 ms"| L2["lose DFW: read-only"]
-  P["R3 spread IAD, IAD, DFW"] -->|"ack 40 ms"| P2["lose a metro: writes continue"]
-  F["R5 2 DFW, 2 IAD, 1 SJC"] -->|"ack 39 ms"| F2["lose a metro: writes continue"]

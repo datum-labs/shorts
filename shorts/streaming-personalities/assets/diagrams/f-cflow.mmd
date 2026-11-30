@@ -1,7 +1,0 @@
-flowchart LR
-  P["producers DFW"] --> Q["quorum or ISR inside DFW"]
-  Q -->|"$0/GB"| C["local consumers"]
-  Q -->|"one copy, $0.03/GB"| I["IAD mirror"]
-  Q -->|"one copy, $0.03/GB"| S["SJC mirror"]
-  I -->|"$0/GB"| CI["IAD consumers"]
-  S -->|"$0/GB"| CS["SJC consumers"]

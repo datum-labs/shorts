@@ -1,7 +1,0 @@
-flowchart LR
-  P(["HTTPS POST /mpub"]) -->|"anycast ALB"| E["edge nsqd SJC"]
-  E -->|"register"| LK["nsqlookupd dfw, sjc"]
-  R["reader DFW"] -->|"lookup"| LK
-  R -->|"subscribe, RDY"| E
-  R -->|"subscribe, RDY"| N1["nsqd DFW"]
-  R -->|"subscribe, RDY"| N2["nsqd IAD"]

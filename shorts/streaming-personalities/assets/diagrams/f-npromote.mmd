@@ -1,9 +1,0 @@
-sequenceDiagram
-  participant Op as operator
-  participant IAD as ORD_IAD mirror
-  participant SJC as ORD_SJC mirror
-  Note over IAD,SJC: DFW deleted. Mirrors hold 334,700, acked 334,680
-  Op->>IAD: delete dead origin ORD (127 ms)
-  Op->>IAD: STREAM.UPDATE without mirror, add subjects (127 ms)
-  IAD-->>Op: writable
-  Note over SJC: still pinned to deleted ORD, rebuild it

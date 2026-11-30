@@ -1,9 +1,0 @@
-flowchart LR
-  C(["client"]) --> A["anycast ALB"]
-  A -->|"s2-basin ^dfw-"| D["Lite owner DFW"]
-  A -->|"s2-basin ^iad-"| I["Lite owner IAD"]
-  A -->|"s2-basin ^sjc-"| S["Lite owner SJC"]
-  A -->|"other"| X["404 at edge"]
-  D --> B[("bucket path dfw")]
-  I --> B2[("bucket path iad")]
-  S --> B3[("bucket path sjc")]
