@@ -2,11 +2,12 @@
 title: "Technical reference: bridging Istio meshes into gVPC with Datum ALB and Compute"
 author: Daniel Lotterman
 date: Draft, Nov 2026
+short file: https://github.com/datum-labs/shorts/blob/main/shorts/istio/short-istio.md
 ---
 
 # Technical reference: bridging Istio meshes into gVPC with Datum ALB and Compute
 
-Companion to the post [Bridge your Istio service meshes into your gVPC with Datum ALB and Compute](../../shorts/istio-datum-compute.md). It is the
+Companion to the post [Bridge your Istio service meshes into your gVPC with Datum ALB and Compute](short-istio.md). It is the
 runbook, the fact sheet and the troubleshooting guide behind that post, written from a real build on Nov 3 to 5, 2026, and extended with the Nov 9 to 11 rounds (sections 15 and 16: gateways, the NLB, and ALB basic auth).
 
 **How to read the labels.** **[tested]** means we ran it and have output. **[docs]** means it comes from Datum's or Istio's
@@ -1079,7 +1080,7 @@ Everything is inlined in this file.
 
 The earlier sections describe the first build (Nov 3 to 5: a sidecar in every Instance, reached through the ALB with `CONNECT`). Three
 more rounds added more ways to join the same mesh. This section is the summary. The short, [Four ways I explored running Istio with
-Datum Compute](../../shorts/istio-datum-compute.md), is the readable version with diagrams and terminal recordings.
+Datum Compute](short-istio.md), is the readable version with diagrams and terminal recordings.
 
 Lab for these rounds: two IPv6-only k3s clusters on GCE (`us-east4` and `us-west2`), Istio 1.31.3 multi-primary on two networks with
 a shared root CA, and one Datum project network in `us-east-1`. Every Instance runs the stock `docker.io/istio/proxyv2:1.31.3`
