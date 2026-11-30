@@ -1,0 +1,1 @@
+{"parts":[{"p":0,"leader":"sjc","isr":["dfw","iad","sjc"]},{"p":1,"leader":"iad","isr":["dfw","iad","sjc"]},{"p":2,"leader":"sjc","isr":["dfw","iad","sjc"]},{"p":3,"leader":"sjc","isr":["dfw","iad","sjc"]},{"p":4,"leader":"sjc","isr":["dfw","iad","sjc"]},{"p":5,"leader":"iad","isr":["dfw","iad","sjc"]}],"offsets":"440/0 0/0 360/0 360/0 0/0 0/0"}

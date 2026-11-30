@@ -1,0 +1,4 @@
+{"metro":"dfw","result":{"ORD":{"first":0,"last":0,"msgs":0,"leader":"nats-dfw"},"ORD_SJC":{"first":1,"last":1242,"msgs":1242,"leader":"nats-sjc","lag":0},"ORD_IAD":{"first":1,"last":1242,"msgs":1242,"leader":"nats-iad","lag":0},"pub":1,"ORD_SJC_after":{"last":1242,"msgs":1242,"lag":0}}}
+
+{"metro":"dfw","result":{"ORD":{"last":21,"msgs":21},"ORD_SJC":{"last":1242,"msgs":1242,"lag":0,"active_ms":764},"ORD_IAD":{"last":1242,"msgs":1242,"lag":0,"active_ms":735}}}
+

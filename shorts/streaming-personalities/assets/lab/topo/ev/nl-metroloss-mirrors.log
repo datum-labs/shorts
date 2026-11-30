@@ -1,0 +1,2 @@
+{"metro":"iad","result":{"ok":0,"fail":0,"lastAckedSeq":0,"failWindowMs":null,"info_LQ_IAD":{"msgs":334700,"last":334700,"leader":"nl-iad0","replicas":["nl-iad0*","nl-iad1","nl-iad2"],"mirrorLag":0},"info_LQ_SJC":{"msgs":334700,"last":334700,"leader":"nl-sjc1","replicas":["nl-sjc1*"],"mirrorLag":0},"info_LQ":"ERR stream is offline"}}
+

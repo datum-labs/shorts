@@ -1,0 +1,96 @@
+[
+  {
+    "apiVersion": "networking.datumapis.com/v1alpha",
+    "kind": "NetworkService",
+    "metadata": {
+      "name": "g-kafka-ext"
+    },
+    "spec": {
+      "networkInterfaces": {
+        "selector": {
+          "matchExpressions": [
+            {
+              "key": "compute.datumapis.com/workload-name",
+              "operator": "In",
+              "values": [
+                "g-kafka-dfw",
+                "g-kafka-iad",
+                "g-kafka-sjc"
+              ]
+            }
+          ]
+        }
+      },
+      "ports": [
+        {
+          "name": "ext",
+          "port": 9094,
+          "protocol": "TCP"
+        }
+      ]
+    }
+  },
+  {
+    "apiVersion": "networking.datumapis.com/v1alpha",
+    "kind": "NetworkLoadBalancer",
+    "metadata": {
+      "name": "g-kafka"
+    },
+    "spec": {
+      "networkRef": {
+        "name": "default"
+      },
+      "exposure": {
+        "addresses": [
+          {
+            "name": "pub",
+            "families": [
+              "IPv4",
+              "IPv6"
+            ],
+            "locations": {
+              "from": "Backends"
+            }
+          }
+        ]
+      },
+      "listeners": [
+        {
+          "name": "kafka",
+          "port": 443,
+          "protocol": "TCP",
+          "addressRefs": [
+            "pub"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "apiVersion": "networking.datumapis.com/v1alpha",
+    "kind": "NetworkLoadBalancerRoute",
+    "metadata": {
+      "name": "g-kafka"
+    },
+    "spec": {
+      "parentRefs": [
+        {
+          "name": "g-kafka",
+          "listener": "kafka"
+        }
+      ],
+      "backends": [
+        {
+          "networkService": {
+            "name": "g-kafka-ext",
+            "port": "ext"
+          },
+          "healthCheck": {
+            "protocol": "TCP",
+            "port": "ext"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,6 @@
+{"metro":"dfw","result":{"msgs":1250,"first":1,"last":1250,"leader":"x-sjc","replicas":["x-dfw:current:lag0","x-iad:current:lag0"],"firstBody":"dfw:0:1795635736381"}}
+
+{"metro":"dfw","result":{"msgs":1250,"first":1,"last":1250,"leader":"x-dfw","replicas":["x-iad:current:lag0","x-sjc:current:lag0"],"firstBody":"dfw:0:1795635736381"}}
+
+{"metro":"dfw","result":{"msgs":1255,"first":1,"last":1255,"leader":"x-dfw","replicas":["x-iad:current:lag0","x-sjc:behind:lag1"],"firstBody":"dfw:0:1795635736381"}}
+

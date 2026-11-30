@@ -1,0 +1,2 @@
+{"metro":"iad","result":{"dropOrigin":{"ms":127},"promoted":{"ms":127,"subjects":["lq.>"],"mirror":null},"pubAfter":334701,"info_LQ_IAD":{"msgs":334701,"last":334701,"leader":"nl-iad0","replicas":["nl-iad0*","nl-iad1","nl-iad2"]},"info_LQ_SJC":{"msgs":334700,"last":334700,"leader":"nl-sjc1","replicas":["nl-sjc1*"],"mirrorLag":0}}}
+

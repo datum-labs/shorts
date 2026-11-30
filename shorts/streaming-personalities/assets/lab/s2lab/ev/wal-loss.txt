@@ -1,0 +1,7 @@
+# local, s2 lite 0.50.0, split WAL (--wal-bucket on a second rclone store), main store separate
+acked 20; tail: {"tail":{"seq_num":20,"timestamp":1795645924500}}
+main store objects: 6  wal store objects: 23
+--- metro lost: writer + WAL store destroyed; new WAL store, same main path
+reopened. basins: []
+tail: {"code":"basin_not_found","message":"basin `walbasin` not found"}
+read: []
