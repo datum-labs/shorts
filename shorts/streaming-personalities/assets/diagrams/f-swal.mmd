@@ -1,0 +1,5 @@
+flowchart LR
+  W["writer DFW"] -->|"ack 6 to 11 ms"| WAL[("WAL store DFW")]
+  WAL -->|"memtable flush"| M[("main store, 200 ms away")]
+  W -.->|"metro lost"| L["writer + WAL gone"]
+  L --> R["reopen same path: healthy, EMPTY, no error"]

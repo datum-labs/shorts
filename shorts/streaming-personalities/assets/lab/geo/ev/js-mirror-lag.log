@@ -1,0 +1,4 @@
+{"metro":"dfw","result":{"pubPlusMirrorVisibleMs":{"n":40,"p50":44.61,"p90":44.96,"p99":46.05,"max":46.05}}}
+
+{"metro":"sjc","result":{"ORD":{"msgs":1240,"leader":"nats-dfw"},"ORD_SJC":{"msgs":1240,"leader":"nats-sjc","mirrorLagMs":889.691144,"mirrorLag":0},"ORD_IAD":{"msgs":1240,"leader":"nats-iad","mirrorLagMs":921.542713,"mirrorLag":0}}}
+

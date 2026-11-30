@@ -1,0 +1,3 @@
+{"apiVersion":"networking.datumapis.com/v1alpha","kind":"NetworkService","metadata":{"name":"g-s2ha"},"spec":{"networkInterfaces":{"selector":{"matchExpressions":[{"key":"compute.datumapis.com/workload-name","operator":"In","values":["g-s2ha-dfw","g-s2ha-iad","g-s2ha-sjc"]}]}},"ports":[{"name":"router","port":8090,"protocol":"TCP"}]}}
+---
+{"apiVersion":"networking.datumapis.com/v1alpha","kind":"HTTPProxy","metadata":{"name":"g-s2ha"},"spec":{"rules":[{"name":"all","matches":[{"path":{"type":"PathPrefix","value":"/"}}],"backends":[{"networkService":{"name":"g-s2ha","port":"router"}}]}]}}

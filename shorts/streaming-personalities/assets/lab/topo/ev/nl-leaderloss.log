@@ -1,0 +1,2 @@
+{"metro":"dfw","result":{"ok":262860,"fail":0,"lastAckedSeq":264460,"failWindowMs":null,"info_LQ":{"msgs":264460,"last":264460,"leader":"nl-dfw2","replicas":["nl-dfw2*","nl-dfw0:behind:OFF","nl-dfw1"]}}}
+

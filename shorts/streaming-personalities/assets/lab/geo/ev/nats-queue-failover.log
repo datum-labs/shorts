@@ -1,0 +1,8 @@
+== supercluster, subs iad+sjc only
+{"metro":"dfw","result":{"published":3000,"requests":{"iad":60},"rtt":{"n":60,"p50":39.24,"p90":39.77,"p99":128.77,"max":128.77}}}
+
+{"metro":"iad","result":{"got":3060}}
+
+{"metro":"sjc","result":{"got":0}}
+
+== supercluster pub from sjc? (subs dfw+iad)

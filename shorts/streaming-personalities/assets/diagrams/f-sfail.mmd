@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant R as router any metro
+  participant D as Lite DFW owner
+  participant I as supervisor IAD rank 1
+  participant B as bucket
+  D->>B: owns path, seq to 39
+  Note over D: workload deleted
+  I->>D: health fails
+  I->>I: wait rank x 20 s, re-check
+  I->>B: open path, newest opener fences
+  R->>I: health 200, route here
+  R->>I: append, seq 40, no gap

@@ -1,0 +1,3 @@
+dfw basins-visible-at-home=["dfw-home-basin","lab-dfw-remote-5137"] append_s=0.175918
+iad basins-visible-at-home=["iad-home-basin","lab-iad-remote-10089"] append_s=0.275448
+sjc basins-visible-at-home=["lab-sjc-remote-17390","sjc-home-basin"] append_s=0.124907

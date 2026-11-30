@@ -1,0 +1,3 @@
+{"metro":"dfw","r":{"remote":{"p50":51.08,"p99":82.03,"fails":0,"readAllMs":4.9},"local":{"p50":51.14,"p99":54.4,"fails":0,"readAllMs":2.6}}}
+{"metro":"iad","r":{"remote":{"p50":50.99,"p99":53.62,"fails":0,"readAllMs":3.8},"local":{"p50":50.92,"p99":81.8,"fails":0,"readAllMs":2.1},"split":{"p50":50.93,"p99":53.63,"fails":0,"readAllMs":1.9}}}
+{"metro":"sjc","r":{"remote":{"p50":51.28,"p99":100.18,"fails":0,"readAllMs":4.7},"local":{"p50":50.87,"p99":86.86,"fails":0,"readAllMs":2.4},"split":{"p50":50.81,"p99":52.9,"fails":0,"readAllMs":2.3}}}

@@ -1,0 +1,5 @@
+{"metro":"sjc","result":{"batchesWon":97,"batchesLost412":103,"endPos":400,"lagMs":{"n":194,"p50":168,"p90":177,"p99":215,"max":229}}}
+{"metro":"sjc","result":{"batchesWon":103,"batchesLost412":97,"endPos":400,"lagMs":{"n":206,"p50":168,"p90":175,"p99":178,"max":184}}}
+{"metro":"iad","result":{"batchesWon":0,"batchesLost412":198,"endPos":400,"lagMs":{"n":0,"p50":null,"p90":null,"p99":null,"max":null}}}
+{"metro":"sjc","result":{"src":400,"dst":400,"identical":true}}
+

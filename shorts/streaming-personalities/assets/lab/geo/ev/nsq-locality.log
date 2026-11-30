@@ -1,0 +1,3 @@
+{"metro":"dfw","result":{"got":594,"byOrigin":{"sjc":6,"iad":12,"dfw":576},"latByOrigin":{"sjc":72,"iad":84,"dfw":50},"drainSec":35.12}}
+{"metro":"iad","result":{"got":600,"byOrigin":{"iad":582,"sjc":6,"dfw":12},"latByOrigin":{"iad":41,"sjc":62,"dfw":88},"drainSec":35.13}}
+{"metro":"sjc","result":{"got":606,"byOrigin":{"sjc":588,"iad":6,"dfw":12},"latByOrigin":{"sjc":53,"iad":57,"dfw":96},"drainSec":35.12}}

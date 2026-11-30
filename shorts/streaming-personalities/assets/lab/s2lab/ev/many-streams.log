@@ -1,0 +1,6 @@
+start rssMB 22
+{"streams":1000,"rssMB":44,"sec":1.826}
+{"streams":5000,"rssMB":85,"sec":6.855}
+{"streams":20000,"rssMB":237,"sec":25.125}
+{"after70sIdle_rssMB":118}
+list prefix sess-1999 sess-1999,sess-19990,sess-19991,sess-19992,sess-19993

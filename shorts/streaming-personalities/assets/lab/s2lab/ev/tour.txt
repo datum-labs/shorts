@@ -1,0 +1,30 @@
+create basin (auto-create on append/read)    201
+get basin config                             {"default_stream_config":{"storage_class":null,"retention_policy":{"age":3600},"timestamping":null,"delete_on_empty":null},"stream_cipher":null,"create_stream_on_append":true,"create_stream_on_read":true}
+append batch of 3 to new stream (auto-create) {"start":{"seq_num":0,"timestamp":1795644416127},"end":{"seq_num":3,"timestamp":1795644416127},"tail":{"seq_num":3,"timestamp":1795644416127}}
+list streams prefix orders/                  {"streams":[{"name":"orders/42","created_at":"2026-11-25T22:06:56.118063602Z","deleted_at":null,"cipher":null}],"has_more":false}
+append match_seq_num=3 (correct)             {"seq_num":4,"timestamp":1795644416136}
+append match_seq_num=3 again (stale)         {"s":412,"j":{"seq_num_mismatch":4}}
+fence command record token=writerA           {"seq_num":4,"timestamp":1795644416143}
+append with fencing_token=writerA            200
+append with fencing_token=writerB            {"s":412,"j":{"fencing_token_mismatch":"writerA"}}
+append WITHOUT token (cooperative?)          200
+B takes over: fence(writerB) using token writerA 200
+old writer A now                             {"s":412,"j":{"fencing_token_mismatch":"writerB"}}
+read all: seq/body/headers                   [[0,"a",null],[1,"b",[["k","v"]]],[2,"c",null],[3,"d",null],[4,"writerA",[["","fence"]]],[5,"e",null],[6,"rogue",null],[7,"writerB",[["","fence"]]]]
+trim command to seq 3                        200
+read from 0 after trim                       {"s":200,"first":3}
+check tail                                   {"tail":{"seq_num":9,"timestamp":1795644416167}}
+read tail_offset=2                           [7,8]
+read timestamp>=rec2.ts                      [3,4]
+long-poll wait=5, append at 1.5s             {"ms":1506,"got":["woke"]}
+read beyond tail no clamp                    416
+client ts in future (capped?)                {"seq_num":10,"timestamp":1795644419185}
+client ts in past (clamped up?)              {"seq_num":11,"timestamp":1795644419185}
+create stream w/ delete_on_empty 1s, retention 2s 201
+get stream config                            {"storage_class":"express","retention_policy":{"age":2},"timestamping":{"mode":"client-prefer","uncapped":false},"delete_on_empty":{"min_age_secs":1}}
+append 1001 records                          422
+append 1000 records                          {"seq_num":1000,"timestamp":1795644419219}
+append 1.1MiB record                         422
+50 concurrent unary appends: inversions      5
+GET stream with raw slash path               404
+ephemeral stream after retention+delete_on_empty {"streams":[{"name":"ephemeral","created_at":"2026-11-25T22:06:59.196312702Z","deleted_at":null,"cipher":null}],"has_more":false}

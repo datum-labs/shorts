@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant P as producer
+  participant N as nsqd g-nsq-sjc
+  participant D as instance disk
+  P->>N: 500 messages, channel depth 500
+  N->>D: SIGTERM, flush queue to disk
+  Note over N,D: datumctl compute restart, new instance, fresh disk
+  N-->>P: topic absent, channel absent

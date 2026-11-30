@@ -1,0 +1,4 @@
+{"apiVersion":"networking.datumapis.com/v1alpha","kind":"HTTPProxy","metadata":{"name":"g-ctl"},"spec":{"rules":[
+{"name":"dfw","matches":[{"path":{"type":"PathPrefix","value":"/dfw/"}}],"backends":[{"networkService":{"name":"g-cli-dfw","port":"agent"}}]},
+{"name":"iad","matches":[{"path":{"type":"PathPrefix","value":"/iad/"}}],"backends":[{"networkService":{"name":"g-cli-iad","port":"agent"}}]},
+{"name":"sjc","matches":[{"path":{"type":"PathPrefix","value":"/sjc/"}}],"backends":[{"networkService":{"name":"g-cli-sjc","port":"agent"}}]}]}}

@@ -1,0 +1,7 @@
+flowchart LR
+  C(["external client"]) -->|"bootstrap"| S1["us-west-1.label.datumproxy.net:443"]
+  S1 --> K3["broker 3 SJC"]
+  C --> D1["us-central-1.label.datumproxy.net:443"] --> K1["broker 1 DFW"]
+  C --> I1["us-east-1.label.datumproxy.net:443"] --> K2["broker 2 IAD"]
+  K1 -.-|"gVPC PLAINTEXT 9092"| K2
+  K1 -.- K3

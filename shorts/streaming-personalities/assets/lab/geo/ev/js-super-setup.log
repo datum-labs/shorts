@@ -1,0 +1,2 @@
+{"metro":"dfw","result":{"ORD":{"createMs":84.5,"leader":"nats-dfw","replicas":[]},"ORD_SJC":{"createMs":117.6,"leader":"nats-sjc","replicas":[]},"ORD_IAD":{"createMs":80.5,"leader":"nats-iad","replicas":[]}}}
+
