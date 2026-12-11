@@ -1,0 +1,143 @@
+# Cisco Crosswork NSO 6.7 on Datum Compute, general-purpose. Single instance, public HTTPS.
+# Admin password comes from the datum-cnso-env Secret (deploy/datum_secret.py from .env).
+# Storage is the instance's ephemeral disk: the CDB is lost when the instance is replaced.
+apiVersion: compute.datumapis.com/v1alpha
+kind: Workload
+metadata:
+  name: cnso-lab
+spec:
+  template:
+    spec:
+      runtime:
+        class: general-purpose
+        resources:
+          instanceType: datumcloud-d1-standard-2
+        sandbox:
+          imagePullSecrets:
+            - name: registry-credentials
+          containers:
+            - name: nso
+              image: ghcr.io/YOUR-USER/datum-cnso@sha256:YOUR-DIGEST
+              ports:
+                - name: http
+                  port: 8080
+              env:
+                - name: ADMIN_USERNAME
+                  value: admin
+                - name: ADMIN_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: datum-cnso-env
+                      key: ADMIN_PASSWORD
+                - name: EXTRA_ARGS
+                  value: --with-package-reload
+      networkInterfaces:
+        - network:
+            name: default
+  placements:
+    - name: us-east
+      locations:
+        - name: us-east-1
+      scaleSettings:
+        # NSO keeps its CDB locally; never scale this out.
+        minReplicas: 1
+---
+apiVersion: networking.datumapis.com/v1alpha
+kind: NetworkService
+metadata:
+  name: cnso-lab
+spec:
+  networkInterfaces:
+    selector:
+      matchLabels:
+        compute.datumapis.com/workload-name: cnso-lab
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+---
+apiVersion: networking.datumapis.com/v1alpha
+kind: HTTPProxy
+metadata:
+  name: cnso-lab
+spec:
+  rules:
+    - matches:
+        - headers:
+            - name: x-forwarded-proto
+              type: Exact
+              value: http
+          path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backends:
+        - networkService:
+            name: cnso-lab
+            port: http
+---
+# OWASP Core Rule Set in Observe mode: log what would be blocked, block nothing.
+# Switch mode to Enforce once RESTCONF/NETCONF traffic is known to pass.
+apiVersion: networking.datumapis.com/v1alpha
+kind: TrafficProtectionPolicy
+metadata:
+  name: cnso-lab
+spec:
+  mode: Observe
+  samplingPercentage: 100
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: cnso-lab
+  ruleSets:
+    - type: OWASPCoreRuleSet
+      owaspCoreRuleSet:
+        paranoiaLevels:
+          detection: 1
+          blocking: 1
+        scoreThresholds:
+          inbound: 5
+          outbound: 4
+---
+# Simulated Cisco IOS device (ncs-netsim) from the SAME image. CLI/SSH :10022, NETCONF :12022, IPv6.
+# No NetworkService/HTTPProxy: only NSO, on the same gVPC, reaches it over private IPv6.
+apiVersion: compute.datumapis.com/v1alpha
+kind: Workload
+metadata:
+  name: cnso-lab-ios
+spec:
+  template:
+    spec:
+      runtime:
+        class: general-purpose
+        resources:
+          instanceType: datumcloud-d1-standard-2
+        sandbox:
+          imagePullSecrets:
+            - name: registry-credentials
+          containers:
+            - name: netsim
+              image: ghcr.io/YOUR-USER/datum-cnso@sha256:YOUR-DIGEST
+              command: ["/netsim/run.sh"]
+              ports:
+                - name: cli
+                  port: 10022
+                - name: netconf
+                  port: 12022
+      networkInterfaces:
+        - network:
+            name: default
+  placements:
+    - name: us-east
+      locations:
+        - name: us-east-1
+      scaleSettings:
+        minReplicas: 1

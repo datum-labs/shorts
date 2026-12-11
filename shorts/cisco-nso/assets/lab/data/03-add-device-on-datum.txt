@@ -1,0 +1,30 @@
+add: HTTP 204
+ssh/fetch-host-keys: {
+  "tailf-ncs:output": {
+    "result": "updated",
+    "fingerprint": [
+      {
+        "algorithm": "ssh-ed25519",
+        "value": "5b:d3:cd:77:00:13:fa:e0:5c:ad:6f:fa:68:cb:2a:59"
+      },
+      {
+        "algorithm": "ecdsa-256",
+        "value": "1e:75:af:40:df:2a:14:6b:50:a2:02:6c:1c:71:24:88"
+      }
+    ]
+  }
+}
+
+connect: {
+  "tailf-ncs:output": {
+    "result": true,
+    "info": "(admin) Connected to ios0 - fd20:0:52:1:0:2:::10022"
+  }
+}
+
+sync-from: {
+  "tailf-ncs:output": {
+    "result": true
+  }
+}
+

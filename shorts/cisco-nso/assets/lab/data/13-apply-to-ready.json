@@ -1,0 +1,12 @@
+{
+ "apply_start": 1797013651.952866,
+ "apply_returned": 1797013659.2739725,
+ "workload_listed": 1797013661.0546174,
+ "proxy_hostname_assigned": 1797013662.4483466,
+ "workload_available_1of1": 1797013668.5059726,
+ "first_http_answer_200": 1797013723.2824483,
+ "first_200": 1797013723.2824697,
+ "device_script_s": 2.9888370037078857,
+ "device_synced": true,
+ "host_present": true
+}

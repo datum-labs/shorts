@@ -1,0 +1,2 @@
+cnso-lab-ios-us-east-us-east-1-0.instances.datum.internal:10022 samples(ms)=8 7 7 34 7 7 7 7 56 7 median=7
+cnso-lab-ios-west-us-west-us-west-1-0.instances.datum.internal:10022 samples(ms)=74 74 73 73 73 74 73 74 73 74 median=73

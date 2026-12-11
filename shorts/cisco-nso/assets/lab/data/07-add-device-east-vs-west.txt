@@ -1,0 +1,14 @@
+### ios0
+add: HTTP 204
+    "result": "updated",
+    "result": true,
+    "info": "(admin) Connected to ios0 - fd20:0:52:1:0:2:::10022"
+    "result": true
+real	0m4.062s
+### ioswest
+add: HTTP 204
+    "result": "updated",
+    "result": true,
+    "info": "(admin) Connected to ioswest - fd20:0:52:2:0:1:::10022"
+    "result": true
+real	0m3.488s

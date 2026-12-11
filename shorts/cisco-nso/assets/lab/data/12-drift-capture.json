@@ -1,0 +1,422 @@
+{
+ "steps": [
+  {
+   "panel": "nso",
+   "label": "baseline sync",
+   "t0": 1797013210.7582982,
+   "t1": 1797013211.310415,
+   "typed": "POST \u2026/device=ios0/sync-from",
+   "out": "{\n  \"tailf-ncs:output\": {\n    \"result\": true\n  }\n}\n"
+  },
+  {
+   "panel": "nso",
+   "label": "baseline check",
+   "t0": 1797013211.3104212,
+   "t1": 1797013211.7453084,
+   "typed": "POST \u2026/device=ios0/check-sync",
+   "out": "{\n  \"tailf-ncs:output\": {\n    \"result\": \"in-sync\"\n  }\n}\n"
+  },
+  {
+   "panel": "device",
+   "label": "out-of-band change",
+   "t0": 1797013211.745316,
+   "t1": 1797013219.2049334,
+   "typed": [
+    "enable",
+    "configure terminal",
+    "hostname core-sw-07",
+    "snmp-server community lab-ro RO",
+    "end"
+   ],
+   "out": ""
+  },
+  {
+   "panel": "nso",
+   "label": "detect",
+   "t0": 1797013219.2049391,
+   "t1": 1797013219.7610576,
+   "typed": "POST \u2026/device=ios0/check-sync",
+   "out": "{\n  \"tailf-ncs:output\": {\n    \"result\": \"out-of-sync\",\n    \"info\": \"got: 2a0db6ee096c2c08f92d199d728a8d46 expected: 9112689c5f939f5f0017838ed06b5f0\\n\"\n  }\n}\n"
+  },
+  {
+   "panel": "nso",
+   "label": "explain",
+   "t0": 1797013219.7610621,
+   "t1": 1797013220.232293,
+   "typed": "POST \u2026/device=ios0/compare-config",
+   "out": "{\n  \"tailf-ncs:output\": {\n    \"diff\": \"\\n devices {\\n     device ios0 {\\n         config {\\n-            hostname ios0;\\n+            hostname core-sw-07;\\n             snmp-server {\\n+                community lab-ro {\\n+                    RO;\\n+                }\\n             }\\n         }\\n     }\\n }\\n\"\n  }\n}\n"
+  },
+  {
+   "panel": "nso",
+   "label": "recover",
+   "t0": 1797013220.2322981,
+   "t1": 1797013220.6991262,
+   "typed": "POST \u2026/device=ios0/sync-from",
+   "out": "{\n  \"tailf-ncs:output\": {\n    \"result\": true\n  }\n}\n"
+  },
+  {
+   "panel": "nso",
+   "label": "verify",
+   "t0": 1797013220.6991313,
+   "t1": 1797013221.1878316,
+   "typed": "POST \u2026/device=ios0/check-sync",
+   "out": "{\n  \"tailf-ncs:output\": {\n    \"result\": \"in-sync\"\n  }\n}\n"
+  },
+  {
+   "panel": "cleanup",
+   "label": "out-of-band change",
+   "t0": 1797013221.1878378,
+   "t1": 1797013225.009247,
+   "typed": [
+    "enable",
+    "configure terminal",
+    "hostname ios0",
+    "no snmp-server community lab-ro",
+    "end"
+   ],
+   "out": ""
+  }
+ ],
+ "logs": [
+  {
+   "t": 1797013210.976,
+   "text": "audit user: admin/1272 RESTCONF: request with http: POST /restconf/data/tailf-ncs:devices/device=ios0/sync-from HTTP/1.1 trace-id=d1bdfc453b0e414c6e860576b4352273"
+  },
+  {
+   "t": 1797013210.98,
+   "text": "ncs progress usid=1272 context=rest trace-id=d1bdfc453b0e414c6e860576b4352273 action=/devices/device[name='ios0']/sync-from running action"
+  },
+  {
+   "t": 1797013210.983,
+   "text": "ncs progress usid=1272 tid=1501 datastore=running context=rest trace-id=d1bdfc453b0e414c6e860576b4352273 device=ios0 sync-from"
+  },
+  {
+   "t": 1797013211.262,
+   "text": "ncs progress usid=1272 tid=1501 datastore=running context=rest trace-id=d1bdfc453b0e414c6e860576b4352273 device=ios0 sync-from: ok (0.281 s)"
+  },
+  {
+   "t": 1797013211.264,
+   "text": "audit user: admin/1272 RESTCONF: response with http: HTTP/1.1 /restconf/data/tailf-ncs:devices/device=ios0/sync-from 200 duration 307956 us trace-id=d1bdfc453b0e414c6e860576b4352273"
+  },
+  {
+   "t": 1797013211.264,
+   "text": "ncs progress usid=1272 context=rest trace-id=d1bdfc453b0e414c6e860576b4352273 action=/devices/device[name='ios0']/sync-from running action: ok (0.283 s)"
+  },
+  {
+   "t": 1797013211.46,
+   "text": "audit user: admin/1274 RESTCONF: request with http: POST /restconf/data/tailf-ncs:devices/device=ios0/check-sync HTTP/1.1 trace-id=862b2a3ec77114a698f6106094af4444"
+  },
+  {
+   "t": 1797013211.463,
+   "text": "ncs progress usid=1274 context=rest trace-id=862b2a3ec77114a698f6106094af4444 action=/devices/device[name='ios0']/check-sync running action"
+  },
+  {
+   "t": 1797013211.463,
+   "text": "ncs progress usid=1274 context=rest trace-id=862b2a3ec77114a698f6106094af4444 device=ios0 check-sync"
+  },
+  {
+   "t": 1797013211.696,
+   "text": "ncs progress usid=1274 context=rest trace-id=862b2a3ec77114a698f6106094af4444 device=ios0 check-sync: ok (0.232 s)"
+  },
+  {
+   "t": 1797013211.7,
+   "text": "audit user: admin/1274 RESTCONF: response with http: HTTP/1.1 /restconf/data/tailf-ncs:devices/device=ios0/check-sync 200 duration 241812 us trace-id=862b2a3ec77114a698f6106094af4444"
+  },
+  {
+   "t": 1797013211.7,
+   "text": "ncs progress usid=1274 context=rest trace-id=862b2a3ec77114a698f6106094af4444 action=/devices/device[name='ios0']/check-sync running action: ok (0.237 s)"
+  },
+  {
+   "t": 1797013219.386,
+   "text": "audit user: admin/1277 RESTCONF: request with http: POST /restconf/data/tailf-ncs:devices/device=ios0/check-sync HTTP/1.1 trace-id=5b68db24ce99eb9ce5d6c6bb4b3b2fdb"
+  },
+  {
+   "t": 1797013219.389,
+   "text": "ncs progress usid=1277 context=rest trace-id=5b68db24ce99eb9ce5d6c6bb4b3b2fdb action=/devices/device[name='ios0']/check-sync running action"
+  },
+  {
+   "t": 1797013219.39,
+   "text": "ncs progress usid=1277 context=rest trace-id=5b68db24ce99eb9ce5d6c6bb4b3b2fdb device=ios0 check-sync"
+  },
+  {
+   "t": 1797013219.707,
+   "text": "ncs progress usid=1277 context=rest trace-id=5b68db24ce99eb9ce5d6c6bb4b3b2fdb device=ios0 check-sync: ok (0.317 s)"
+  },
+  {
+   "t": 1797013219.714,
+   "text": "ncs progress usid=1277 context=rest trace-id=5b68db24ce99eb9ce5d6c6bb4b3b2fdb action=/devices/device[name='ios0']/check-sync running action: ok (0.324 s)"
+  },
+  {
+   "t": 1797013219.715,
+   "text": "audit user: admin/1277 RESTCONF: response with http: HTTP/1.1 /restconf/data/tailf-ncs:devices/device=ios0/check-sync 200 duration 329879 us trace-id=5b68db24ce99eb9ce5d6c6bb4b3b2fdb"
+  },
+  {
+   "t": 1797013219.912,
+   "text": "audit user: admin/1279 RESTCONF: request with http: POST /restconf/data/tailf-ncs:devices/device=ios0/compare-config HTTP/1.1 trace-id=87a9035c7f8c14857867a6117817cab7"
+  },
+  {
+   "t": 1797013219.915,
+   "text": "ncs progress usid=1279 context=rest trace-id=87a9035c7f8c14857867a6117817cab7 action=/devices/device[name='ios0']/compare-config running action"
+  },
+  {
+   "t": 1797013219.915,
+   "text": "ncs progress usid=1279 context=rest trace-id=87a9035c7f8c14857867a6117817cab7 device=ios0 compare-config"
+  },
+  {
+   "t": 1797013220.185,
+   "text": "ncs progress usid=1279 context=rest trace-id=87a9035c7f8c14857867a6117817cab7 device=ios0 compare-config: ok (0.270 s)"
+  },
+  {
+   "t": 1797013220.186,
+   "text": "audit user: admin/1279 RESTCONF: response with http: HTTP/1.1 /restconf/data/tailf-ncs:devices/device=ios0/compare-config 200 duration 275619 us trace-id=87a9035c7f8c14857867a6117817cab7"
+  },
+  {
+   "t": 1797013220.186,
+   "text": "ncs progress usid=1279 context=rest trace-id=87a9035c7f8c14857867a6117817cab7 action=/devices/device[name='ios0']/compare-config running action: ok (0.270 s)"
+  },
+  {
+   "t": 1797013220.378,
+   "text": "audit user: admin/1281 RESTCONF: request with http: POST /restconf/data/tailf-ncs:devices/device=ios0/sync-from HTTP/1.1 trace-id=07b25208b2a315b92afd23205baca32a"
+  },
+  {
+   "t": 1797013220.381,
+   "text": "ncs progress usid=1281 context=rest trace-id=07b25208b2a315b92afd23205baca32a action=/devices/device[name='ios0']/sync-from running action"
+  },
+  {
+   "t": 1797013220.382,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a device=ios0 sync-from"
+  },
+  {
+   "t": 1797013220.641,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a applying transaction"
+  },
+  {
+   "t": 1797013220.641,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a creating rollback file"
+  },
+  {
+   "t": 1797013220.641,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a entering validate phase"
+  },
+  {
+   "t": 1797013220.643,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a creating rollback file: ok (0.001 s)"
+  },
+  {
+   "t": 1797013220.643,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a run transforms and transaction hooks"
+  },
+  {
+   "t": 1797013220.643,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a run transforms and transaction hooks: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.644,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a mark inactive"
+  },
+  {
+   "t": 1797013220.644,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a mark inactive: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.644,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a pre validate"
+  },
+  {
+   "t": 1797013220.644,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a pre validate: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.645,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a check configuration policies"
+  },
+  {
+   "t": 1797013220.645,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a run dependency-triggered validation"
+  },
+  {
+   "t": 1797013220.645,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a run dependency-triggered validation: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.645,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a run validation over the changeset"
+  },
+  {
+   "t": 1797013220.645,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a run validation over the changeset: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.646,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a check configuration policies: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.646,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a check for read-write conflicts"
+  },
+  {
+   "t": 1797013220.646,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a check for read-write conflicts: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.646,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a taking transaction lock"
+  },
+  {
+   "t": 1797013220.646,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a taking transaction lock: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.647,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a check for read-write conflicts"
+  },
+  {
+   "t": 1797013220.647,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a check for read-write conflicts: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.647,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a entering write-start phase"
+  },
+  {
+   "t": 1797013220.647,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a holding transaction lock"
+  },
+  {
+   "t": 1797013220.647,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a leaving validate phase: ok (0.003 s)"
+  },
+  {
+   "t": 1797013220.647,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=cdb write-start"
+  },
+  {
+   "t": 1797013220.648,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=cdb create pre commit running"
+  },
+  {
+   "t": 1797013220.648,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=cdb create pre commit running: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.648,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=cdb match subscribers"
+  },
+  {
+   "t": 1797013220.648,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=cdb match subscribers: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.648,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=cdb write changeset"
+  },
+  {
+   "t": 1797013220.648,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=cdb write changeset: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.648,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=device-manager write-start"
+  },
+  {
+   "t": 1797013220.648,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=service-manager write-start"
+  },
+  {
+   "t": 1797013220.649,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a check data kickers"
+  },
+  {
+   "t": 1797013220.65,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a check data kickers: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.651,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a entering prepare phase"
+  },
+  {
+   "t": 1797013220.651,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a leaving write-start phase: ok (0.001 s)"
+  },
+  {
+   "t": 1797013220.651,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=cdb prepare"
+  },
+  {
+   "t": 1797013220.652,
+   "text": "audit user: admin/1281 RESTCONF: response with http: HTTP/1.1 /restconf/data/tailf-ncs:devices/device=ios0/sync-from 200 duration 275409 us trace-id=07b25208b2a315b92afd23205baca32a"
+  },
+  {
+   "t": 1797013220.652,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a leaving prepare phase: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.652,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=device-manager prepare"
+  },
+  {
+   "t": 1797013220.653,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a entering commit phase"
+  },
+  {
+   "t": 1797013220.653,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=cdb commit"
+  },
+  {
+   "t": 1797013220.653,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=cdb switch to new running"
+  },
+  {
+   "t": 1797013220.653,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=cdb switch to new running: ok (0.000 s)"
+  },
+  {
+   "t": 1797013220.654,
+   "text": "ncs progress usid=1281 context=rest trace-id=07b25208b2a315b92afd23205baca32a action=/devices/device[name='ios0']/sync-from running action: ok (0.270 s)"
+  },
+  {
+   "t": 1797013220.654,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a applying transaction: ok (0.008 s)"
+  },
+  {
+   "t": 1797013220.654,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a device=ios0 sync-from: ok (0.267 s)"
+  },
+  {
+   "t": 1797013220.654,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a holding transaction lock: ok (0.004 s)"
+  },
+  {
+   "t": 1797013220.654,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a leaving commit phase: ok (0.002 s)"
+  },
+  {
+   "t": 1797013220.654,
+   "text": "ncs progress usid=1281 tid=1563 datastore=running context=rest trace-id=07b25208b2a315b92afd23205baca32a subsystem=device-manager commit"
+  },
+  {
+   "t": 1797013220.845,
+   "text": "audit user: admin/1286 RESTCONF: request with http: POST /restconf/data/tailf-ncs:devices/device=ios0/check-sync HTTP/1.1 trace-id=bc95e797979e66e0e12a746484007bfb"
+  },
+  {
+   "t": 1797013220.848,
+   "text": "ncs progress usid=1286 context=rest trace-id=bc95e797979e66e0e12a746484007bfb action=/devices/device[name='ios0']/check-sync running action"
+  },
+  {
+   "t": 1797013220.848,
+   "text": "ncs progress usid=1286 context=rest trace-id=bc95e797979e66e0e12a746484007bfb device=ios0 check-sync"
+  },
+  {
+   "t": 1797013221.135,
+   "text": "ncs progress usid=1286 context=rest trace-id=bc95e797979e66e0e12a746484007bfb device=ios0 check-sync: ok (0.286 s)"
+  },
+  {
+   "t": 1797013221.139,
+   "text": "ncs progress usid=1286 context=rest trace-id=bc95e797979e66e0e12a746484007bfb action=/devices/device[name='ios0']/check-sync running action: ok (0.291 s)"
+  },
+  {
+   "t": 1797013221.142,
+   "text": "audit user: admin/1286 RESTCONF: response with http: HTTP/1.1 /restconf/data/tailf-ncs:devices/device=ios0/check-sync 200 duration 297627 us trace-id=bc95e797979e66e0e12a746484007bfb"
+  }
+ ]
+}

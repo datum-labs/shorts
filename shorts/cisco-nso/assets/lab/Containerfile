@@ -1,0 +1,30 @@
+# Cisco Crosswork NSO 6.7 (free trial): thin overlay on Cisco's production image, as the install
+# guide (1.5.2.1) prescribes. Load the base first with ./prepare.sh (-> docker.io/library/cisco-nso-prod:6.7).
+#
+#   ./prepare.sh && podman build --format docker -t nso-local:6.7 -f Containerfile .
+FROM docker.io/library/cisco-nso-prod:6.7
+
+# Default ncs.conf with local authentication enabled (ADMIN_USERNAME/ADMIN_PASSWORD only work then)
+# and listeners on `::` instead of 0.0.0.0. Replaces /defaults so it survives a mounted /nso volume.
+COPY patch_ncs_conf.py /tmp/patch_ncs_conf.py
+
+# Plain-HTTP web UI/RESTCONF on 8080; heap sized for a 2 GiB host (upstream default is -Xmx4G).
+ENV NCS_WEBUI_TRANSPORT_TCP=true \
+    NCS_JAVA_VM_OPTIONS="-Xmx1g -XX:+UseG1GC -XX:+UseStringDeduplication"
+EXPOSE 8080
+
+# The post-start hook runs `sudo /start-crond.sh`; under no-new-privileges (as on Datum) sudo fails
+# and run-nso.sh then exits, killing the container. Drop it (logrotate cron is optional).
+# Likewise run-nso.sh's `sudo /take-ownership.sh` fails, leaving /nso/etc root-owned when no volume is
+# mounted (as on Datum), so it cannot write its crypto keys, SSH host key or certs. Do the chown at build time.
+USER root
+RUN python3 /tmp/patch_ncs_conf.py /defaults/ncs.conf && rm /tmp/patch_ncs_conf.py \
+ && rm -f /etc/ncs/post-ncs-start.d/10-cron-logrotate.sh && chown -R nso:nso /nso/etc
+
+# NED baked in (no volume on Datum). Unpacked package from the vendor bundle; kept out of git (packages/).
+COPY --chown=998:997 packages/ /nso/run/packages/
+# Same image doubles as a simulated device: `command: ["/netsim/run.sh"]` runs ncs-netsim instead of NSO.
+# The netsim SSH host keys ship root:0600 and netsim runs as nso.
+COPY --chmod=0755 netsim-run.sh /netsim/run.sh
+RUN chown nso:nso /opt/ncs/current/netsim/confd/etc/confd/ssh/ssh_host_*
+USER nso
