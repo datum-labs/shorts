@@ -42,7 +42,6 @@ flowchart TB
   classDef pink fill:#EBCFD2,stroke:#B5605E,color:#0C1D31
   classDef lime fill:#E6F59B,stroke:#7C8A2E,color:#0C1D31
   classDef cream fill:#F6F5F1,stroke:#8A8E99,color:#0C1D31
-  classDef soon fill:#FBFAF7,stroke:#8A8E99,color:#0C1D31,stroke-dasharray:5 4
 
 ```
 

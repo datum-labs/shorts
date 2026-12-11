@@ -20,7 +20,8 @@ Everything needed to rebuild the image, deploy it and repeat the measurements in
 | `scripts/time_to_ready.py` | Applies a manifest and logs the cold-start milestones (`data/13-apply-to-ready.json`) |
 | `build_drift.py` | Builds `10-run-drift.gif` (three panels) from that capture. Needs Pillow, `ffmpeg`, Liberation fonts |
 | `scripts/ui_screenshot.js` | Logs into NSO's web UI through the public URL and screenshots Device management (`07-nso-ui-devices.png`). Runs under Node in the mermaid-cli image; needs `HOST`, `NSO_PW` |
-| `build_figs.py` | Draws `01-build-vs-get.png`, `04-address-strip.png`, `05-near-and-far.png` and `06-time-to-ready.png` (Pillow). The other figures are Mermaid, source in `assets/*.md` |
+| `build_figs.py` | Draws `05-near-and-far.png` and `06-time-to-ready.png` (Pillow) |
+| `build_map.py` | Builds `08-map-steps.gif`, the four-step map. Takes the path to a US states GeoJSON (public domain, URL in the script header) |
 | `data/` | Captured output from the run, one file per experiment |
 
 Replace `ghcr.io/YOUR-USER/datum-cnso@sha256:YOUR-DIGEST` in both manifests with your own image digest.

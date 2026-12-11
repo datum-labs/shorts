@@ -7,7 +7,9 @@ short file: https://github.com/datum-labs/shorts/blob/main/shorts/cisco-nso/shor
 
 # Technical reference: Cisco NSO on Datum Compute
 
-Companion to the short [Cisco NSO on Datum, noticing a change it didn't make](short-cisco-nso.md). This file holds the steps, the measurements and every gotcha we hit. The short keeps the story; this keeps the warnings.
+Companion to the Short [Cisco NSO on Datum Compute](short-cisco-nso.md). This file has the build steps, measurements, errors and limits.
+
+Cisco and Cisco NSO are trademarks of Cisco Systems, Inc. This work is not affiliated with or endorsed by Cisco.
 
 Tags:
 
@@ -36,7 +38,7 @@ Contents
 11. [Restart and persistence](#11-restart-and-persistence)
 12. [Logs and observability](#12-logs-and-observability)
 13. [Reaching devices today](#13-reaching-devices-today)
-14. [Connectors: documented, not run](#14-connectors-documented-not-run)
+14. [Datum Connect: in preview, not tested](#14-datum-connect-in-preview-not-tested)
 15. [Gotchas and errors](#15-gotchas-and-errors)
 16. [Experiments and transcripts](#16-experiments-and-transcripts)
 17. [Limits and open questions](#17-limits-and-open-questions)
@@ -59,7 +61,7 @@ Contents
 **What it is not:**
 
 - **The device is simulated.** It is `ncs-netsim`, Cisco's device simulator shipped with NSO, reporting platform model `NETSIM`. It exercises the real NED and the real NSO workflow, not a real platform's quirks, live-status depth, or hardware behavior [V].
-- **No physical or LAN-attached device was managed.** That path is Datum Connect (§14), which we could not run: listing Connectors returned `Forbidden` for the lab account on 2026-12-11 [V].
+- **No physical or LAN-attached device was managed.** Datum Connect (§14) is in preview and was not tested: listing Connectors returned `Forbidden` for the lab account on 2026-12-11 [V].
 - **Not a production design.** One NSO Instance, no HA, ephemeral database (§11), NSO's admin password as the only gate on a public URL (§15).
 - **Not a performance test.** One NSO Instance managed two simulated devices. Nothing here says how many real devices fit on 1 vCPU / 2 GiB [?].
 
@@ -133,7 +135,7 @@ podman push ghcr.io/YOUR-USER/datum-cnso:6.7-lab --digestfile digest.txt   # →
 
 **Pull secret.** A `kubernetes.io/dockerconfigjson` Secret referenced from `imagePullSecrets` works on `general-purpose` [D][V]. Build it from a token **without echoing the token**, and apply it with `datumctl apply -f -`.
 
-> **Warning: use a narrow token.** In the lab run the pull secret was created from a broad GitHub CLI token (scopes `repo`, `workflow`, `write:packages`, …). A pull secret only needs `read:packages`. Create a dedicated fine-scoped PAT for the Secret, and rotate the one in this lab. A Datum Secret is readable by anyone with access to the project's Secrets [?].
+> **Warning: use a narrow token.** In the lab run the pull secret was created from a broad GitHub CLI token (scopes `repo`, `workflow`, `write:packages`, …). A pull secret only needs `read:packages`. Create a dedicated fine-scoped PAT for the Secret. The lab's pull secret was deleted on 2026-12-11, after the Instances had pulled the image, and the token it held is being revoked. A Datum Secret is readable by anyone with access to the project's Secrets [?].
 
 **NSO admin password Secret:**
 
@@ -151,6 +153,8 @@ datumctl apply -f manifests/lab.yaml
 datumctl compute workloads            # cnso-lab, cnso-lab-ios → Available 1/1
 datumctl get httpproxy cnso-lab -o jsonpath='{.status.hostnames[0]}'    # the public hostname
 ```
+
+![Timeline in seconds from datumctl apply: apply returned at 7.3, public URL assigned at 10.5, Workload Available at 16.6, NSO answering HTTPS 200 at 71.3, a device synced at 74.3](assets/06-time-to-ready.png)
 
 Measured [V] (`data/13-apply-to-ready.json`, `scripts/time_to_ready.py`): a fresh copy of the NSO manifest under a new name (own Workload, NetworkService, HTTPProxy and policy), `apply` started at t = 0:
 
@@ -199,6 +203,8 @@ The guest reported `MemTotal` 681,848 kB and `SwapTotal` 0, so plain RAM was not
 
 ## 7. Register and sync a device
 
+![Request path: a client calls the HTTPS URL (HTTPProxy and WAF), which forwards HTTP on 8080 to NSO. NSO resolves each device's private name to an IPv6 address and connects over SSH on 10022: 7 ms in us-east-1, 73 ms in us-west-1](assets/02-request-path.png)
+
 `scripts/add-device.sh BASE_URL USER:PASS NAME ADDRESS [PORT]` does four RESTCONF calls: a `PATCH` adding an authgroup and the device (`device-type/cli`, NED id `cisco-ios-cli-6.114:cisco-ios-cli-6.114`, protocol `ssh`), then the actions `ssh/fetch-host-keys`, `connect` and `sync-from`.
 
 ```bash
@@ -229,7 +235,7 @@ Result [V] (`data/04-drift-demo.txt`; the animation in the short is a second, ti
 | explain | `compare-config` | diff: `- hostname ios0;` `+ hostname core-sw-07;` `+ community lab-ro { RO; }` |
 | recover | `sync-from`, then `check-sync` | `in-sync` |
 
-**How we got a clean run, and why it matters:** the first attempt reported `in-sync` after the change. An earlier manual change had already been absorbed by the baseline `sync-from`, so the scripted change altered nothing. Resetting the device and re-running gave the sequence above. Any drift test needs a baseline that does not already contain the change [V].
+**The baseline must not already contain the change.** The first attempt reported `in-sync` after the change. An earlier manual change had already been absorbed by the baseline `sync-from`, so the scripted change altered nothing. Resetting the device and re-running gave the sequence above. Any drift test needs a baseline that does not already contain the change [V].
 
 **Tracing a call.** Each RESTCONF call has a `trace-id` in NSO's request, progress and response log lines. In the capture, NSO's log time for its first request landed 0.2 s after the client's own timestamp, and `check-sync`, `compare-config` and `sync-from` each logged `progress … ok` at 0.24 to 0.32 s [V].
 
@@ -243,6 +249,8 @@ Same device image, two locations. NSO stays in `us-east-1` (Ashburn); one device
 |---|---|---|---|
 | `us-east-1` | 8 7 7 34 7 7 7 7 56 7 | 7 ms | 4.1 s |
 | `us-west-1` | 74 74 73 73 73 74 73 74 73 74 | 73 ms | 3.5 s |
+
+![Dot plot of ten TCP connect times from NSO to each device. Same location: most samples at 7 ms, two at 34 and 56 ms, median 7 ms. us-west-1: all samples at 73 to 74 ms, median 73 ms](assets/05-near-and-far.png)
 
 Method: `scripts/tcp-rtt.sh` run inside the NSO Instance with `bash` `/dev/tcp`, timed with `date +%s%N`, so each sample includes a small `bash` process cost. Data: `data/06-tcp-rtt.txt`, `data/07-add-device-east-vs-west.txt`.
 
@@ -269,7 +277,7 @@ The manifest attaches a `TrafficProtectionPolicy` (OWASP Core Rule Set, paranoia
 
 **Finding:** under the default rule set, `Enforce` blocks every RESTCONF request that carries a `yang-data` media type, including a `check-sync` with an empty body, so the legitimate NSO write path is blocked with a 403 while hostile payloads in the same position are also blocked. The same request without a `Content-Type` passes, and `application/json` passes the WAF but not NSO. The blocking depends on the media type, not on the payload [V]. That matches the CRS "request content type is not allowed by policy" rule, but no rule ID was visible to us, so that identification is an inference [?].
 
-Options, in the order we would try them:
+Options:
 
 1. **Keep `Observe`** and treat NSO's own authentication as the gate (what the lab ran).
 2. **Use NSO's JSON-RPC** (`/jsonrpc`, `application/json`) for operations through the proxy. Only `login` was tested; the rest of the API is not verified through the WAF [?].
@@ -299,7 +307,7 @@ Options, in the order we would try them:
 
 ## 13. Reaching devices today
 
-Facts that decide which devices NSO can reach without Connectors [D] unless tagged:
+Facts that decide which devices NSO can reach today [D] unless tagged:
 
 | Path | Works for | Limits |
 |---|---|---|
@@ -310,30 +318,16 @@ Facts that decide which devices NSO can reach without Connectors [D] unless tagg
 
 - **Do not publish NETCONF (2022) or SSH CLI (2024) on an NLB.** It has no firewall, so NSO's own authentication would be the only protection on the open internet [D]. We did not deploy an NLB [?].
 - **ALB response cap.** The ALB's default response limit is about 15 s (raisable to 1 h with a `BackendTrafficPolicy`). The lab's actions all finished in under a second, so this was **not exercised**; a long `sync-from` on a big device might hit it [D][?].
-- **Outbound ICMP** works on the internet path; it does not on Connector-forwarded hosts (§14) [D].
-- **Instance type:** the only type is 1 vCPU / 2 GiB (`datumcloud-d1-standard-2`); a 512 Mi micro type also exists (§6) [C][D].
+- **Outbound ICMP** works on the internet path [D].
+- **Instance types:** `datumcloud-d1-standard-2` (1 vCPU / 2 GiB) and `datumcloud-d1-micro-1` (250m CPU / 512 MiB). NSO and the simulated device need `standard-2` (§6) [C][D].
 
-## 14. Connectors: documented, not run
+## 14. Datum Connect: in preview, not tested
 
-> **Not run.** `datumctl get connectors` and `get connectgateways` returned `Forbidden` for the lab account on 2026-12-11, so everything in this section comes from the docs and the API schema. Treat it as a hypothesis until it has been run [V][D][?].
+> **Not tested, and not a released feature for this use.** `datumctl get connectors` and `get connectgateways` returned `Forbidden` for the lab account on 2026-12-11 [V]. Nothing in this section was run.
 
-What the Datum Connect guide says ([project network access](https://github.com/datum-cloud/connect/blob/main/docs/guides/project-network-access.md)) [D]:
-
-- A **Connector** machine on the LAN runs the Datum Connect daemon with `--forward-networks 192.168.1.0/24` (or `DATUM_CONNECT_FORWARD_NETWORKS`).
-- The project creates a `ConnectorAdvertisement` (`connect.datumapis.com/v1alpha1`) listing the networks. Its status gives a per-binding IPv6 prefix.
-- A LAN host's address is that prefix with the IPv4 address as the last 32 bits, for example `192.168.1.5` → `fd20:db8:4c::a:c0a8:105` (the docs' own example; `192.168.1.5` is `c0a8:0105`). **That synthetic IPv6 address is what goes in NSO's device `address`.** The SSH port changes too for a real switch (22, not netsim's 10022); the NED and authgroup mechanism stay the same [?].
-- Forwarding is **TCP and UDP only** (SSH, NETCONF, SNMP are fine; **ping does not work**), packets are at most **1260 bytes**, and two Connectors cannot advertise overlapping networks (`NetworkOverlap`).
-- The device sees the **Connector's** address as the source, not NSO's.
-- Every Connector and Workload the network's traffic policy allows can reach the advertised hosts.
-- `datumctl connect join NETWORK` attaches a Linux/macOS machine directly to a network instead (Windows is not supported). The first join needs an administrator to approve a root-owned networking policy and helper.
-
-Status and uncertainty:
-
-- The `Connector`, `ConnectorClass`, `ConnectGateway` and `ConnectorAdvertisement` kinds exist in the project's API (`datumctl api-resources`), and `explain connectors.spec` shows `classRef`, `publicKey`, `endpoint`, `relayURLs` [C][V].
-- **Whether `--forward-networks` and `ConnectorAdvertisement` are in a published release is unverified.** The Connect repo's README says `main` describes a Go daemon that only joins networks, and that the latest published preview (v1.0.0-preview.34, 2026-11-21) ships the earlier Rust daemon [D][?]. Customer docs still list WireGuard/VPN attachment as "Exploring" and laptops/containers via Connector as "Planned" ([roadmap](https://www.datum.net/docs/platform)) [D].
-- The Connect release notes add a daemon container image and a Secret-mounted credentials entrypoint (v1.0.0-preview.33), which would let a Connector run unattended [D].
-- A Tailscale path (Galactic v0.11.0 "Tailnet access to gVPCs") appears in release notes but not in customer docs; availability is unknown [D][?].
-- When it can be tested, the checks are: the Connector reaches the device; `ConnectorAdvertisement` status shows a prefix; NSO reaches `<prefix + IPv4>:22`; `check-sync` and `sync-from` work; and what the device's logs show as the management source (§14 says the Connector's address).
+- Datum Connect is in preview. Reaching devices on a LAN through a Connector is a direction for Connect, not a feature in a published release: the Connect repo's README says the latest published preview (v1.0.0-preview.34, 2026-11-21) ships the earlier daemon, and the customer roadmap lists Connector attachment as planned ([roadmap](https://www.datum.net/docs/platform)) [D].
+- The `Connector`, `ConnectorClass`, `ConnectGateway` and `ConnectorAdvertisement` kinds exist in the project's API (`datumctl api-resources`) [C][V]. Their presence does not mean the LAN path is available.
+- This Short does not describe how NSO would address a LAN device through Connect, because that behavior is not released. Re-test against a published release before writing about it.
 
 ## 15. Gotchas and errors
 
@@ -344,7 +338,7 @@ Status and uncertainty:
 | `instanceType: datumcloud/d1-standard-2` | The API now lists `datumcloud-d1-micro-1` and `datumcloud-d1-standard-2` (hyphen). The slash form was **accepted on create for `standard-2`** (and stayed stored that way) and **rejected for `micro-1`** with `Unsupported value … supported values: "datumcloud-d1-micro-1", "datumcloud-d1-standard-2"`. Use the hyphen everywhere |
 | `unikernel` was the fast class | Renamed `microvm` and now the **default** runtime class. Always set `class: general-purpose` for NSO. `unikernel` still exists, not default |
 | HTTP(S) only ingress | Network Load Balancer (TCP/UDP) in early access (§13) |
-| No Connector path | Datum Connect plugin and API kinds exist (§14), access may be gated |
+| No Datum Connect | Datum Connect is in preview; API kinds exist (§14), access was `Forbidden` for the lab account |
 | `datumctl` v0.2x | v0.25.0; `datumctl telemetry` plugin for logs |
 
 **Errors and causes:**
@@ -376,7 +370,7 @@ Status and uncertainty:
 
 ## 16. Experiments and transcripts
 
-All on 2026-12-11, project `project-t96fh` (`org-wtxsb`), Workloads in `us-east-1` unless stated. Files are in [`assets/lab/data/`](assets/lab/data/).
+All on 2026-12-11, in one lab project, Workloads in `us-east-1` unless stated. Files are in [`assets/lab/data/`](assets/lab/data/).
 
 | # | Question | Result | Data |
 |---|---|---|---|
@@ -395,7 +389,7 @@ All on 2026-12-11, project `project-t96fh` (`org-wtxsb`), Workloads in `us-east-
 | 13 | Timestamped drift run for the animation | 8 steps, about 10 s of API calls, 85 NSO log lines in the window; the device step took 7.5 s because of `datumctl compute exec` | `12-drift-capture.json` |
 | 14 | Cold start: apply to first 200 to device synced | 71.3 s to NSO answering, about 74 s to a synced device (one run) | `13-apply-to-ready.json` |
 
-The animation `assets/10-run-drift.gif` is built from file 13 by `assets/lab/build_drift.py`, with waits trimmed (disclosed in the caption); `assets/lab/build_figs.py` draws the before/after and address figures and the dot plot from `data/06-tcp-rtt.txt`.
+Figures: `assets/10-run-drift.gif` is built from `data/12-drift-capture.json` by `assets/lab/build_drift.py`, with waits trimmed. `assets/08-map-steps.gif` is drawn by `assets/lab/build_map.py` from a public-domain US states outline; its 7 ms and 73 ms are the medians in §9. `assets/lab/build_figs.py` draws the dot plot (`data/06-tcp-rtt.txt`) and the timeline (`data/13-apply-to-ready.json`). `assets/02-request-path.png` is rendered from the Mermaid source in `assets/02-request-path.md`.
 
 `assets/07-nso-ui-devices.png` is a real screenshot of NSO's web UI (Device management) taken through the public URL by `assets/lab/scripts/ui_screenshot.js` (Puppeteer in the mermaid-cli image; `HOST` and `NSO_PW` come from the environment). Notes: the login form is a custom-element page, so the script types into the auto-focused Username field and Tabs twice (the first Tab lands on the clear button) before the password; login occasionally needs a second attempt, which the script retries. The UI opens with a banner saying the NSO license has expired or is not sufficient for the setup; the script dismisses it before the screenshot, so the image doesn't show it. The image is cropped to the table (no header, hostname or login); the full page carries Cisco branding because it is Cisco's product.
 
@@ -403,7 +397,7 @@ Sample sizes: one run unless a table says n=10. Timings are wall-clock from the 
 
 ## 17. Limits and open questions
 
-1. **Connectors.** Is `ConnectorAdvertisement` / `--forward-networks` in a published release, and does NSO manage a real LAN device through it (§14)? Not run.
+1. **Datum Connect.** Re-test against a published release that supports reaching LAN devices; nothing was run here.
 2. **A real device.** Everything here is netsim. A real Cisco device, or a virtual one (CML, XRd, CSR), would test NED behavior, auth, and live-status.
 3. **WAF.** Which CRS rule blocks the `yang-data` media types, where do Observe-mode hits go, and can the rule set be tuned? Does the rest of NSO's JSON-RPC pass `Enforce`?
 4. **How long does `Enforce` take to apply** after `Programmed`?
@@ -412,7 +406,7 @@ Sample sizes: one run unless a table says n=10. Timings are wall-clock from the 
 7. **Continuous monitoring.** Scheduled `check-sync`, alarms, commit queue, and the bundle's `observability-exporter` were not run.
 8. **NLB.** Device-initiated NETCONF call-home, SNMP traps or syslog into NSO were not tried.
 9. **Why the 512 MiB device limit passed locally** but not on Datum (swap and page-cache accounting are our guess).
-10. **NSO source address.** Devices cannot allowlist NSO on the internet path. Does Connector forwarding give them a stable address to allowlist (it should be the Connector's)?
+10. **NSO source address.** Devices cannot allowlist NSO on the internet path (shared, unpublished NAT66 source).
 11. **The unexplained 400** on a RESTCONF list GET without `Accept` in `Enforce`.
 12. **MicroVM.** We did not try to run NSO as a `microvm`: the docs say the image must be packaged with `datumctl compute build`, everything it loads must be in the image, the root filesystem is held in memory against the 2 GiB, and a shell entrypoint needs a shell. An unpacked NSO image of 1.46 GB plus about 1.3 GB RSS would not fit [D][?].
 
@@ -420,7 +414,7 @@ Sample sizes: one run unless a table says n=10. Timings are wall-clock from the 
 
 Datum docs: [Compute overview](https://www.datum.net/docs/compute/overview) · [runtime classes](https://www.datum.net/docs/compute/runtimes/overview) · [general-purpose runtime](https://www.datum.net/docs/compute/runtimes/general-compute) · [MicroVM](https://github.com/datum-cloud/docs/blob/main/compute/runtimes/microvm.mdx) · [configuration, secrets and private registries](https://www.datum.net/docs/compute/configuration) · [limits and quotas](https://www.datum.net/docs/compute/limits-and-quotas) · [limitations and roadmap](https://www.datum.net/docs/compute/limitations-and-roadmap) · [private DNS](https://www.datum.net/docs/compute/private-dns) · [instance shell](https://www.datum.net/docs/compute/instance-shell) · [network traffic and egress](https://www.datum.net/docs/galactic-vpc/networks/traffic) · [addressing](https://www.datum.net/docs/galactic-vpc/networks/addressing) · [NLB overview](https://www.datum.net/docs/nlb/overview) · [NLB limits](https://www.datum.net/docs/nlb/limits-and-quotas) · [ALB request handling](https://www.datum.net/docs/alb/request-handling) · [DNS](https://www.datum.net/docs/domain-dns/dns) · [secrets](https://www.datum.net/docs/operations/secrets) · [changelog](https://www.datum.net/changelog).
 
-Datum Connect: [project network access guide](https://github.com/datum-cloud/connect/blob/main/docs/guides/project-network-access.md) · [README](https://github.com/datum-cloud/connect/blob/main/README.md) · [v1.0.0-preview.33](https://github.com/datum-cloud/connect/releases/tag/v1.0.0-preview.33) · [v1.0.0-preview.34](https://github.com/datum-cloud/connect/releases/tag/v1.0.0-preview.34) · [Galactic v0.11.0](https://github.com/datum-cloud/galactic/releases/tag/v0.11.0).
+Datum Connect: [README](https://github.com/datum-cloud/connect/blob/main/README.md) · [v1.0.0-preview.34](https://github.com/datum-cloud/connect/releases/tag/v1.0.0-preview.34).
 
 Shorts exemplars: [Istio on Datum Compute](https://github.com/datum-labs/shorts/blob/main/shorts/istio-datum-compute.md) · [Same docker run, three regions (PR #7)](https://github.com/datum-labs/shorts/pull/7).
 
@@ -433,10 +427,10 @@ Teardown (also in [`assets/lab/README.md`](assets/lab/README.md)):
 ```bash
 for w in cnso-lab cnso-lab-ios cnso-lab-ios-west; do datumctl compute destroy $w --yes; done
 datumctl delete trafficprotectionpolicy cnso-lab    # compute destroy also removed the HTTPProxy and NetworkService in our run; check and delete them if not
-datumctl delete secret datum-cnso-env registry-credentials
+datumctl delete secret datum-cnso-env registry-credentials   # registry-credentials may already be gone
 datumctl compute workloads | grep cnso     # must print nothing
 ```
 
 A temporary copy used for the cold-start timing (`cnso-t`) was destroyed and the inventory verified empty of `cnso-t` (the Workload, HTTPProxy and NetworkService went with `compute destroy`; the TrafficProtectionPolicy needed `datumctl delete`) [V].
 
-**State at the end of the lab run (2026-12-11):** Workloads `cnso-lab`, `cnso-lab-ios` and `cnso-lab-ios-west`, NetworkService, HTTPProxy and TrafficProtectionPolicy `cnso-lab` (mode `Observe`), and Secrets `datum-cnso-env` and `registry-credentials` were **still running** in the lab project, owner the lab operator, kept for review. This section is updated when they are removed. The private image `datum-cnso` remains in the registry.
+**State at the end of the lab run (2026-12-11):** Workloads `cnso-lab`, `cnso-lab-ios` and `cnso-lab-ios-west`, NetworkService, HTTPProxy and TrafficProtectionPolicy `cnso-lab` (mode `Observe`), and Secret `datum-cnso-env` were **still running** (the pull secret `registry-credentials` was deleted early, see §5) in the lab project, owner the lab operator, kept for review. This section is updated when they are removed. The private image `datum-cnso` remains in the registry.

@@ -111,7 +111,7 @@ PANELS = [("dev", "DEVICE  ·  cnso-lab-ios, us-east-1", 20, 340), ("nso", "NSO 
 PT, PH = 62, 340
 def frame(now):
     im = Image.new("RGB", (W * S, H * S), CREAM); d = ImageDraw.Draw(im)
-    d.text((20 * S, 18 * S), "One change, behind NSO's back", font=F_T, fill=NAVY)
+    d.text((20 * S, 18 * S), "A change made on the device, found by check-sync", font=F_T, fill=NAVY)
     st = chip_state(now); ok = st == "in-sync"
     d.rounded_rectangle((760 * S, 14 * S, 980 * S, 42 * S), 8 * S, fill=LIME if ok else PINK, outline=LIME_S if ok else PINK_S, width=2)
     d.text((772 * S, 20 * S), f"device ios0:  {st}", font=F_H, fill=NAVY)
@@ -129,7 +129,7 @@ def frame(now):
         cap_n = (PH - 44) // lh
         for i, (text, col) in enumerate(rows[-cap_n:]):
             d.text(((x + 10) * S, (PT + 38 + i * lh) * S), text, font=fnt, fill=col)
-    d.text((20 * S, 420 * S), "Real run, waits trimmed.  Provenance: lab capture 2026-12-11.", font=F_S, fill=GREY)
+    d.text((20 * S, 420 * S), "Lab capture 2026-12-11. Waits between steps trimmed.", font=F_S, fill=GREY)
     return im.resize((W, H), Image.LANCZOS)
 
 shutil.rmtree(FRAMES, ignore_errors=True); FRAMES.mkdir()
