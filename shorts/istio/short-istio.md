@@ -1,7 +1,7 @@
 ---
 title: Four ways to join Datum Compute to Istio Service Meshes
 author: Daniel Lotterman
-date: Draft, Nov 2026
+date: Nov 2026
 reference file: https://github.com/datum-labs/shorts/blob/main/shorts/istio/short-istio-reference.md
 ---
 
