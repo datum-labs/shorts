@@ -9,7 +9,7 @@ reference file: https://github.com/datum-labs/shorts/blob/main/shorts/cisco-nso/
 
 *Datum Compute · Cisco NSO 6.7 · lab capture 11 Dec 2026. Cisco and Cisco NSO are trademarks of Cisco Systems, Inc. This Short is not affiliated with or endorsed by Cisco.*
 
-Cisco ships NSO, its network automation controller, as a container image. Under the limits of a [Datum Compute](https://www.datum.net/docs/compute/overview) Instance, Cisco's image stops after 14 seconds. With a Containerfile of ten build steps on top, it runs. The same image also runs simulated devices, and NSO manages them over Datum's private network.
+NSO is Cisco's network automation controller, which Cisco ships as a container. Because it's a container, all it takes is a little elbow grease to get it working on [Datum Compute](https://www.datum.net/docs/compute/overview), where NSO can then access any devices attached to Datum's [Galactic network](https://www.datum.net/blog/galactic-vpc-backbone).
 
 This is a disposable lab for repackaging vendor software. The devices are simulated, NSO's database is lost when its Instance restarts, and nothing here is a production design. The same steps apply to other vendor software that ships as a container image. To rerun the lab, follow the [lab README](assets/lab/README.md#run-it-in-order).
 
