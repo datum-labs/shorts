@@ -1,0 +1,5 @@
+LOP: {"ack":0.5,"p99":75.52,"pipe":2482,"leader":"ny-dfw0"}
+SPREAD: R5: {"ack":38.93,"p99":40.86,"pipe":3511,"leader":"ny-dfw0"}
+{"metro":"dfw","error":"NatsError: 503\n    at t.errorForCode (/tmp/runner.cjs:3:93181)\n    at hye (/tmp/runner.cjs:8:2470)\n    at hg.callback (/tmp/runner.cjs:8:4590)\n    at t.processMsg (/tmp/runner.cjs:11:8658)\n    at t.push (/tmp/runner.cjs:11:10460)\n    at VE.parse (/tmp/runner.cjs:8:10776)\n    at t.<anonymous> (/tmp/runner.cjs:11:5779)\n    at Generator.next (<anonymous>)\n    at u (/tmp/runner.cjs:9:7329)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n\nError\n    at new _d (/tmp/runner.cjs:19:2219)\n    at new mk (/tmp/runner.cjs:21:465)\n    at t.request (/tmp/runner.cjs:31:138)\n    at t.<anonymous> (/tmp/runner.cjs:25:56453)\n    at Generator.next (<anonymous>)\n    at /tmp/runner.cjs:25:54007\n    at new Promise (<anonymous>)\n    at vc (/tmp/runner.cjs:25:53804)\n    at t.publish (/tmp/runner.cjs:25:55776)\n    at eval (eval at <anonymous> (/tmp/runner.cjs:129:40858), <anonymous>:11:79)"}
+
+{"ack":39.94,"p99":41.34,"pipe":3169,"peers":["ny-iad0*","ny-dfw0","ny-iad1"]}

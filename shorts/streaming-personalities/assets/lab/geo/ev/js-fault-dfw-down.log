@@ -1,0 +1,2 @@
+{"metro":"sjc","result":{"ordInfo":"ERR stream is offline","ordInfo_ms":564.5,"mirrorInfo":1242,"mirrorInfo_ms":0.8,"mirrorRead":"dfw:4:1795635723957","mirrorRead_ms":1.8,"pubOrd":"ERR 503","pubOrd_ms":2.8,"createNew":"NEW_sjc369","createNew_ms":130,"meta":{"leader":"nats-iad","size":3},"meta_ms":25.4}}
+

@@ -1,0 +1,15 @@
+storeRTT=0ms flush=50ms {"p50":51.4,"p90":53.6,"conc32_appends_per_s":574}
+storeRTT=0ms flush=10ms {"p50":11.3,"p90":34.5,"conc32_appends_per_s":692}
+storeRTT=20ms flush=50ms {"p50":51.4,"p90":52.4,"conc32_appends_per_s":593}
+storeRTT=20ms flush=10ms {"p50":36.1,"p90":37.3,"conc32_appends_per_s":601}
+storeRTT=50ms flush=50ms {"p50":106.9,"p90":108.1,"conc32_appends_per_s":291}
+storeRTT=50ms flush=10ms {"p50":67,"p90":70.1,"conc32_appends_per_s":283}
+storeRTT=100ms flush=50ms {"p50":157.4,"p90":158.2,"conc32_appends_per_s":200}
+storeRTT=100ms flush=10ms {"p50":117.1,"p90":118.1,"conc32_appends_per_s":153}
+storeRTT=200ms flush=50ms {"p50":257.1,"p90":258.2,"conc32_appends_per_s":79}
+storeRTT=200ms flush=10ms {"p50":217.1,"p90":217.9,"conc32_appends_per_s":78}
+mainRTT=100ms WAL=local-s3 flush=50ms {"p50":51.6,"p90":85.4,"conc32_appends_per_s":597}
+mainRTT=100ms WAL=local-s3 flush=10ms {"p50":11.3,"p90":34.4,"conc32_appends_per_s":769}
+mainRTT=200ms WAL=local-s3 flush=50ms {"p50":51.2,"p90":52.1,"conc32_appends_per_s":610}
+mainRTT=200ms WAL=local-s3 flush=10ms {"p50":11.1,"p90":12.4,"conc32_appends_per_s":754}
+mainRTT=200ms WAL=local-fs flush=default(5ms?) {"p50":6.1,"p90":6.9,"conc32_appends_per_s":868}

@@ -1,0 +1,8 @@
+[p-us-central-1-0/k] Nov 25 22:45:21.396  	Topic: shareq	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 3,1,2	Elr: 	LastKnownElr:
+[p-us-central-1-0/k] Nov 25 22:46:15.396  START 1795646775
+[p-us-central-1-0/k] Nov 25 22:46:39.396  PRODUCED 900 1795646798
+[p-us-central-1-0/k] Nov 25 22:47:03.397  COUNT dfw 0 first= last=
+[p-us-east-1-0/k] Nov 25 22:46:15.510  START 1795646775
+[p-us-east-1-0/k] Nov 25 22:47:02.511  COUNT iad 0 first= last=
+[p-us-west-1-0/k] Nov 25 22:46:15.740  START 1795646775
+[p-us-west-1-0/k] Nov 25 22:48:09.740  COUNT sjc 900 first=1 last=900

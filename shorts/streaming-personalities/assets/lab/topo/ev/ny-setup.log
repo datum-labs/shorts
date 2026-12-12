@@ -1,0 +1,2 @@
+{"metro":"dfw","result":{"LOP":{"peers":["ny-dfw0","ny-dfw1","ny-sjc0"],"tries":1},"SPREAD":{"peers":["ny-dfw1","ny-iad0","ny-iad1"],"tries":24},"R5":{"peers":["ny-dfw0","ny-dfw1","ny-iad0","ny-iad1","ny-sjc0"],"tries":0}}}
+
