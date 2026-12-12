@@ -1,0 +1,35 @@
+# Same simulated device in us-west-1 (SJC) to measure cross-location NSO (us-east-1, IAD) -> device.
+# Simulated Cisco IOS device (ncs-netsim) from the SAME image. CLI/SSH :10022, NETCONF :12022, IPv6.
+# No NetworkService/HTTPProxy: only NSO, on the same gVPC, reaches it over private IPv6.
+apiVersion: compute.datumapis.com/v1alpha
+kind: Workload
+metadata:
+  name: cnso-lab-ios-west
+spec:
+  template:
+    spec:
+      runtime:
+        class: general-purpose
+        resources:
+          instanceType: datumcloud-d1-standard-2
+        sandbox:
+          imagePullSecrets:
+            - name: registry-credentials
+          containers:
+            - name: netsim
+              image: ghcr.io/YOUR-USER/datum-cnso@sha256:YOUR-DIGEST
+              command: ["/netsim/run.sh"]
+              ports:
+                - name: cli
+                  port: 10022
+                - name: netconf
+                  port: 12022
+      networkInterfaces:
+        - network:
+            name: default
+  placements:
+    - name: us-west
+      locations:
+        - name: us-west-1
+      scaleSettings:
+        minReplicas: 1

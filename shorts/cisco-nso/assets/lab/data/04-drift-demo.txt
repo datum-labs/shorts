@@ -1,0 +1,27 @@
+== 1. baseline (after sync-from)
+{
+  "tailf-ncs:output": {
+    "result": "in-sync"
+  }
+}
+== 2. out-of-band change on the device, NSO not involved
+== 3. NSO check-sync
+{
+  "tailf-ncs:output": {
+    "result": "out-of-sync",
+    "info": "got: 2a0db6ee096c2c08f92d199d728a8d46 expected: 9112689c5f939f5f0017838ed06b5f0\n"
+  }
+}
+== 4. NSO compare-config (what changed)
+{
+  "tailf-ncs:output": {
+    "diff": "\n devices {\n     device ios0 {\n         config {\n-            hostname ios0;\n+            hostname core-sw-07;\n             snmp-server {\n+                community lab-ro {\n+                    RO;\n+                }\n             }\n         }\n     }\n }\n"
+  }
+}
+== 5. sync-from, then check-sync
+{
+  "tailf-ncs:output": {
+    "result": "in-sync"
+  }
+}
+== 6. cleanup on device
