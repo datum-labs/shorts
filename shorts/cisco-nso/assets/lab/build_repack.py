@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the two repackaging figures, in the palette of build_drift.py:
 
-  03-repackage.png        Cisco's bundle -> prepare.sh -> Cisco's image + NED -> overlay -> one image, two Workloads
+  03-repackage.png        Cisco's bundle -> prepare.sh -> Cisco's image + NED -> overlay -> NSO and device Workloads
   04-stock-vs-repack.png  Cisco's image vs the repackaged image under the same Datum-like limits
 
 Text in 04 is copied from data/14-stock-vs-repackaged.txt (a real local run); nothing is invented.
@@ -93,7 +93,7 @@ layers = [
     ("USER nso", None),
     ("chown netsim SSH host keys", "device role"),
     ("COPY netsim-run.sh  ->  /netsim/run.sh", "device role"),
-    ("COPY packages/  ->  /nso/run/packages/", "no volumes"),
+    ("COPY packages/  ->  /nso/run/packages/", "no persistent disk"),
     ("RUN patch ncs.conf, remove sudo hook, chown", "IPv6 · no sudo · proxy"),
     ("ENV plain HTTP on 8080, Java heap 1 GiB", "proxy · 2 GiB"),
 ]
@@ -118,7 +118,7 @@ msg = "push to a private registry, pin by digest"
 text(d, 740 - d.textlength(msg, font=F_S) / S, stack_bottom + 12, msg, F_S, MUTED)
 by = stack_bottom + 40
 box(d, 20, by, 960, H - by - 18, PANEL)
-text(d, 32, by + 10, "ONE IMAGE, TWO WORKLOADS ON DATUM COMPUTE", F_H, MUTED)
+text(d, 32, by + 10, "THE SAME IMAGE RUNS THE NSO CONTROLLER AND THE DEVICES", F_H, MUTED)
 bw = 455
 for i, (title, lines, fill, outline) in enumerate([
     ("NSO", ["default command (run-nso.sh)", "port 8080, public HTTPS URL through the proxy", "us-east-1"], LIME, LIME_S),
@@ -134,7 +134,7 @@ save(im, W, H, "03-repackage.png")
 # ---------------------------------------------------------------- 04: stock vs repackaged
 W, H = 1000, 400
 im, d = canvas(W, H)
-text(d, 20, 16, "Same limits, two images", F_T)
+text(d, 20, 16, "Cisco's image and the repackaged image, under the same limits", F_T)
 text(d, 20, 40, "Local Podman run: IPv6-only network, no privilege escalation, no volume, 2 GiB. Lab capture 2026-12-11.", F_B, MUTED)
 PW, PT, PH = 470, 70, 300
 panels = [

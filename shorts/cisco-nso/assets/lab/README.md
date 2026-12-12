@@ -27,6 +27,6 @@ Everything needed to rebuild the image, deploy it and repeat the measurements in
 
 Replace `ghcr.io/YOUR-USER/datum-cnso@sha256:YOUR-DIGEST` in both manifests with your own image digest.
 
-Prerequisites: Podman (rootless), `curl`, `python3`, a logged-in `datumctl` with the `compute` plugin and a Datum project with Compute enabled, a private registry you can push to, and about 6 GB free on a real disk (not a small tmpfs: see [reference §15](../../short-cisco-nso-reference.md#15-gotchas-and-errors)). Name every resource with a unique prefix and tear it down afterwards.
+Prerequisites: Podman (rootless), `curl`, `python3`, a logged-in [`datumctl`](https://www.datum.net/docs/datumctl/install) with the `compute` plugin and a Datum project with [Compute enabled](https://www.datum.net/docs/compute/limits-and-quotas), a private registry you can push to, and about 6 GB free on a real disk (not a small tmpfs: see [reference §15](../../short-cisco-nso-reference.md#15-gotchas-and-errors)). Name every resource with a unique prefix and tear it down afterwards.
 
 Teardown: `datumctl compute destroy NAME --yes` for each workload, delete the TrafficProtectionPolicy named `cnso-lab` (in our run `compute destroy` also removed the HTTPProxy and NetworkService; check, and delete them if not), delete Secrets `datum-cnso-env` and `registry-credentials` if you created them for this run, then `datumctl compute workloads | grep cnso` must print nothing.

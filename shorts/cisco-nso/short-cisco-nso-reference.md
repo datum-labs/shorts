@@ -68,7 +68,7 @@ Contents
 ## 2. Prerequisites and licensing
 
 - **Cisco software.** The image and NED come from Cisco's free-trial bundle `nso-6.7-freetrial.container-image-prod.linux.x86_64.signed.bin` (about 864 MB, holds the OCI image, NED and add-on tarballs and signatures). It is Cisco proprietary: obtain it from Cisco under Cisco's terms (this work hosts and links nothing of Cisco's), keep every image built from it in a **private** registry, and never commit it, the NED or the image. [N]
-- **Tools.** Rootless Podman, `curl`, `python3`, `datumctl` with the `compute` plugin, a Datum project with Compute enabled ([enable Compute](https://www.datum.net/docs/compute/limits-and-quotas#enable-compute) [D]).
+- **Tools.** Rootless Podman, `curl`, `python3`, [`datumctl`](https://www.datum.net/docs/datumctl/install) with the `compute` plugin ([using plugins](https://www.datum.net/docs/datumctl/plugins/using-plugins)), a Datum project with Compute enabled ([enable Compute](https://www.datum.net/docs/compute/limits-and-quotas#enable-compute) [D]).
 - **Disk.** About 6 GB free on a real filesystem. `prepare.sh` unpacks roughly 1.5 GB into a temp dir; on our host `/tmp` is a small tmpfs and the unpack failed with `Disk quota exceeded` and a `tar` failure until we set `TMPDIR` to a directory on disk (§15) [V].
 - **A private registry** and a way for Datum to pull from it (§5).
 - **Names.** Every resource here is prefixed `cnso-lab`. Use your own unique prefix.
@@ -92,10 +92,10 @@ What the overlay changes, and why:
 | Change | Why |
 |---|---|
 | `patch_ncs_conf.py` on `/defaults/ncs.conf`: local authentication on | Vendor default is PAM-only; `ADMIN_USERNAME`/`ADMIN_PASSWORD` do nothing without it [N][V] |
-| Same patch: `0.0.0.0` → `::` | Datum Instances are IPv6-only. Listening on `::` is dual-stack inside the Instance [D][N] |
+| Same patch: `0.0.0.0` → `::` | Datum Instances are IPv6-only ([IPv6 readiness](https://www.datum.net/docs/compute/troubleshooting#ipv6-readiness)). Listening on `::` is dual-stack inside the Instance [D][N] |
 | Same patch: `webui/match-host-name=false` | The default rejects any `Host` other than `localhost` (HTTP 400), which breaks behind a proxy [N] |
 | `NCS_WEBUI_TRANSPORT_TCP=true`, `-Xmx1g` | Plain HTTP on 8080 for the ALB to terminate TLS in front of; heap sized for 2 GiB (upstream default `-Xmx4G`) [N] |
-| Remove `10-cron-logrotate.sh` | The post-start hook runs `sudo`, which fails under Datum's `allowPrivilegeEscalation: false`, and `run-nso.sh` then exits [N][D] |
+| Remove `10-cron-logrotate.sh` | The post-start hook runs `sudo`, which fails under Datum's default `allowPrivilegeEscalation: false`, and `run-nso.sh` then exits [N][V][D]. Datum's docs describe this case for vendor images and prefer build-time fixes; setting `allowPrivilegeEscalation: true` is the alternative ([images that use sudo or setuid](https://www.datum.net/docs/compute/runtimes/general-compute#images-that-use-sudo-or-setuid)) |
 | `chown -R nso:nso /nso/etc` | `run-nso.sh` normally does it via `sudo /take-ownership.sh`. Without a volume (Datum) NSO then cannot write its crypto keys and crashes in `confd_crypto` [N] |
 | `COPY packages/` into `/nso/run/packages` | There is no volume on Datum to mount NEDs from. NSO loads packages from here [N] |
 | `chown nso …/netsim/confd/etc/confd/ssh/ssh_host_*` | netsim's SSH host keys ship `root:0600`; netsim runs as `nso` (§6) [V] |
@@ -137,7 +137,7 @@ podman tag localhost/nso-local:6.7-lab ghcr.io/YOUR-USER/datum-cnso:6.7-lab
 podman push ghcr.io/YOUR-USER/datum-cnso:6.7-lab --digestfile digest.txt   # → sha256:…
 ```
 
-**Pull secret.** A `kubernetes.io/dockerconfigjson` Secret referenced from `imagePullSecrets` works on `general-purpose` [D][V]. Build it from a token **without echoing the token**, and apply it with `datumctl apply -f -`.
+**Pull secret.** A `kubernetes.io/dockerconfigjson` Secret referenced from `imagePullSecrets` works on `general-purpose` ([private registries](https://www.datum.net/docs/compute/configuration#use-images-from-a-private-registry)) [D][V]. Build it from a token **without echoing the token**, and apply it with `datumctl apply -f -`.
 
 > **Warning: use a narrow token.** In the lab run the pull secret was created from a broad GitHub CLI token (scopes `repo`, `workflow`, `write:packages`, …). A pull secret only needs `read:packages`. Create a dedicated fine-scoped PAT for the Secret. The lab's pull secret was deleted on 2026-12-11, after the Instances had pulled the image, and the token it held is being revoked. A Datum Secret is readable by anyone with access to the project's Secrets [?].
 
@@ -320,7 +320,7 @@ Facts that decide which devices NSO can reach today [D] unless tagged:
 | Internet egress to IPv4-only devices | Only **by hostname** (DNS64 + NAT64). An IPv4 literal fails with "network is unreachable". Publish an `A` record for an IPv4-only device and use the name as NSO's `address` | Private RFC1918 addresses are not reachable |
 | NLB (new, early access) | Inbound TCP/UDP to a Workload: device-initiated NETCONF call-home, SNMP traps, syslog | `us-central-1`, `us-east-1`, `us-west-1`; one port per listener; no firewall or ACLs; UDP payload over 1392 bytes is dropped; an Instance cannot reach an NLB address in its own location [D] |
 
-- **Do not publish NETCONF (2022) or SSH CLI (2024) on an NLB.** It has no firewall, so NSO's own authentication would be the only protection on the open internet [D]. We did not deploy an NLB [?].
+- **Do not publish NETCONF (2022) or SSH CLI (2024) on an [NLB](https://www.datum.net/docs/nlb/overview).** It has no firewall, so NSO's own authentication would be the only protection on the open internet [D]. We did not deploy an NLB [?].
 - **ALB response cap.** The ALB's default response limit is about 15 s (raisable to 1 h with a `BackendTrafficPolicy`). The lab's actions all finished in under a second, so this was **not exercised**; a long `sync-from` on a big device might hit it [D][?].
 - **Outbound ICMP** works on the internet path [D].
 - **Instance types:** `datumcloud-d1-standard-2` (1 vCPU / 2 GiB) and `datumcloud-d1-micro-1` (250m CPU / 512 MiB). NSO and the simulated device need `standard-2` (§6) [C][D].
@@ -339,7 +339,7 @@ Facts that decide which devices NSO can reach today [D] unless tagged:
 
 | Then (Oct 2026) | Now (Dec 2026) |
 |---|---|
-| `instanceType: datumcloud/d1-standard-2` | The API now lists `datumcloud-d1-micro-1` and `datumcloud-d1-standard-2` (hyphen). The slash form was **accepted on create for `standard-2`** (and stayed stored that way) and **rejected for `micro-1`** with `Unsupported value … supported values: "datumcloud-d1-micro-1", "datumcloud-d1-standard-2"`. Use the hyphen everywhere |
+| `instanceType: datumcloud/d1-standard-2` | The API now lists `datumcloud-d1-micro-1` and `datumcloud-d1-standard-2` (hyphen). The docs still show only `datumcloud/d1-standard-2` (read 2026-12-11). The slash form was **accepted on create for `standard-2`** (and stayed stored that way) and **rejected for `micro-1`** with `Unsupported value … supported values: "datumcloud-d1-micro-1", "datumcloud-d1-standard-2"`. Use the hyphen everywhere |
 | `unikernel` was the fast class | Renamed `microvm` and now the **default** runtime class. Always set `class: general-purpose` for NSO. `unikernel` still exists, not default |
 | HTTP(S) only ingress | Network Load Balancer (TCP/UDP) in early access (§13) |
 | No Datum Connect | Datum Connect is in preview; API kinds exist (§14), access was `Forbidden` for the lab account |
@@ -364,7 +364,7 @@ Facts that decide which devices NSO can reach today [D] unless tagged:
 **Other warnings:**
 
 - **Public NSO, one gate.** The HTTPProxy publishes NSO's web UI and RESTCONF on the internet. The only authentication is NSO's admin password. Use a long random password, keep the WAF on, and consider whether the UI needs to be public at all. The lab ran with the WAF in `Observe`, which blocks nothing (§10) [V].
-- **No health probes.** "Available" means the container is running. There is no readiness check for NSO; poll `get_phase` or RESTCONF [D].
+- **No health probes.** "Available" means the container is running ([Compute operations](https://www.datum.net/docs/compute/operations)). There is no readiness check for NSO; poll `get_phase` or RESTCONF [D].
 - **One container per Instance, one network interface** [D]. NSO plus a database sidecar is not possible.
 - **Single, 1 vCPU / 2 GiB instance for NSO** with `-Xmx1g`. NSO used about 1.3 GB RSS in the October test [N]. Sizing for many devices is untested [?].
 - **netsim is not a real device** (§1). Behaviors that depend on real platforms (live-status depth, auth quirks, OS-specific CLI output) are unverified.
@@ -408,7 +408,7 @@ Sample sizes: one run unless a table says n=10. Timings are wall-clock from the 
 3. **WAF.** Which CRS rule blocks the `yang-data` media types, where do Observe-mode hits go, and can the rule set be tuned? Does the rest of NSO's JSON-RPC pass `Enforce`?
 4. **How long does `Enforce` take to apply** after `Programmed`?
 5. **NSO restart time** on Datum after a rolling restart (the cold start is measured in §5, a restart is not), whether a first-ever image pull adds time, and how best to rebuild the database.
-6. **Scale.** How many real devices fit in 1 vCPU / 2 GiB? Does a large `sync-from` hit the ALB's 15 s response cap?
+6. **Scale.** How many real devices fit in 1 vCPU / 2 GiB? Does a large `sync-from` hit the ALB's 15 s response cap? NSO's data model (`tailf-ncs-devices.yang` in the image) has `check-sync` on `/devices` (every device) and on each device group, with `suppress-positive-result` to return only out-of-sync devices; the lab ran only the per-device action, on two devices.
 7. **Continuous monitoring.** Scheduled `check-sync`, alarms, commit queue, and the bundle's `observability-exporter` were not run.
 8. **NLB.** Device-initiated NETCONF call-home, SNMP traps or syslog into NSO were not tried.
 9. **Why the 512 MiB device limit passed locally** but not on Datum (swap and page-cache accounting are our guess).
@@ -420,9 +420,15 @@ Sample sizes: one run unless a table says n=10. Timings are wall-clock from the 
 
 Datum docs: [Compute overview](https://www.datum.net/docs/compute/overview) · [runtime classes](https://www.datum.net/docs/compute/runtimes/overview) · [general-purpose runtime](https://www.datum.net/docs/compute/runtimes/general-compute) · [MicroVM](https://github.com/datum-cloud/docs/blob/main/compute/runtimes/microvm.mdx) · [configuration, secrets and private registries](https://www.datum.net/docs/compute/configuration) · [limits and quotas](https://www.datum.net/docs/compute/limits-and-quotas) · [limitations and roadmap](https://www.datum.net/docs/compute/limitations-and-roadmap) · [private DNS](https://www.datum.net/docs/compute/private-dns) · [instance shell](https://www.datum.net/docs/compute/instance-shell) · [network traffic and egress](https://www.datum.net/docs/galactic-vpc/networks/traffic) · [addressing](https://www.datum.net/docs/galactic-vpc/networks/addressing) · [NLB overview](https://www.datum.net/docs/nlb/overview) · [NLB limits](https://www.datum.net/docs/nlb/limits-and-quotas) · [ALB request handling](https://www.datum.net/docs/alb/request-handling) · [DNS](https://www.datum.net/docs/domain-dns/dns) · [secrets](https://www.datum.net/docs/operations/secrets) · [changelog](https://www.datum.net/changelog).
 
+More Datum docs: [IPv6 readiness](https://www.datum.net/docs/compute/troubleshooting#ipv6-readiness) · [images that use sudo or setuid](https://www.datum.net/docs/compute/runtimes/general-compute#images-that-use-sudo-or-setuid) · [Isolation](https://www.datum.net/docs/platform/isolation) · [Monitor Compute workloads](https://www.datum.net/docs/compute/observability) · [Compute and ALB](https://www.datum.net/docs/compute/compute-and-alb) · [Roll out traffic protection safely](https://www.datum.net/docs/alb/operations/traffic-protection) · [gVPC overview](https://www.datum.net/docs/galactic-vpc/overview) · [Install datumctl](https://www.datum.net/docs/datumctl/install).
+
+Datum blog: [How debugging a 503 turned into an IPv6 crash course](https://www.datum.net/blog/ipv6-crash-course/) · [It's not magic, it's just IPv6](https://www.datum.net/blog/ipv6-datum-compute/) · [What came first, the computer or the network?](https://www.datum.net/blog/network-vs-compute/) · [Meet me in the Galactic VPC](https://www.datum.net/blog/galactic-vpc-backbone/).
+
+Datum source: [datumctl](https://github.com/datum-cloud/datumctl) · [compute](https://github.com/datum-cloud/compute) · [galactic](https://github.com/datum-cloud/galactic) · [docs](https://github.com/datum-cloud/docs) · [kata-provider](https://github.com/datum-labs/kata-provider) (the `general-purpose` runtime class, built on Kata Containers).
+
 Datum Connect: [README](https://github.com/datum-cloud/connect/blob/main/README.md) · [v1.0.0-preview.34](https://github.com/datum-cloud/connect/releases/tag/v1.0.0-preview.34).
 
-Shorts exemplars: [Istio on Datum Compute](https://github.com/datum-labs/shorts/blob/main/shorts/istio-datum-compute.md) · [Same docker run, three regions (PR #7)](https://github.com/datum-labs/shorts/pull/7).
+Other Shorts: [Same docker run, three regions](https://github.com/datum-labs/shorts/blob/main/shorts/datumctl-podman-docker/short-datumctl-podman-docker.md) (build, push and deploy an image with `datumctl compute`) · [Four ways to join Datum Compute to Istio Service Meshes](https://github.com/datum-labs/shorts/blob/main/shorts/istio/short-istio.md).
 
 Cisco: NSO 6.7 free-trial bundle and install guide (Cisco-supplied, not linked or redistributed here).
 
