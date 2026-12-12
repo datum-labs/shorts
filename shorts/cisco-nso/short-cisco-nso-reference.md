@@ -1,13 +1,13 @@
 ---
-title: "Technical reference: Cisco NSO on Datum Compute"
+title: "Technical reference: Repackaging Cisco NSO for Datum Compute"
 author: Daniel Lotterman
 date: Draft, Dec 2026
 short file: https://github.com/datum-labs/shorts/blob/main/shorts/cisco-nso/short-cisco-nso.md
 ---
 
-# Technical reference: Cisco NSO on Datum Compute
+# Technical reference: Repackaging Cisco NSO for Datum Compute
 
-Companion to the Short [Cisco NSO on Datum Compute](short-cisco-nso.md). This file has the build steps, measurements, errors and limits.
+Companion to the Short [Repackaging Cisco NSO for Datum Compute](short-cisco-nso.md). This file has the build steps, measurements, errors and limits.
 
 Cisco and Cisco NSO are trademarks of Cisco Systems, Inc. This work is not affiliated with or endorsed by Cisco.
 
@@ -49,7 +49,7 @@ Contents
 
 ## 1. What this is, and what it is not
 
-**The question:** can Cisco NSO run on Datum Compute and manage network devices attached to Datum's network?
+**The question:** what does it take to repackage Cisco's NSO container image for Datum Compute, and does the result manage network devices on Datum's network?
 
 **What the lab shows [V]:**
 
@@ -67,7 +67,7 @@ Contents
 
 ## 2. Prerequisites and licensing
 
-- **Cisco software.** The image and NED come from Cisco's free-trial bundle `nso-6.7-freetrial.container-image-prod.linux.x86_64.signed.bin` (about 864 MB, holds the OCI image, NED and add-on tarballs and signatures). It is Cisco proprietary: obtain it from Cisco, keep every image built from it in a **private** registry, and never commit it, the NED or the image. [N]
+- **Cisco software.** The image and NED come from Cisco's free-trial bundle `nso-6.7-freetrial.container-image-prod.linux.x86_64.signed.bin` (about 864 MB, holds the OCI image, NED and add-on tarballs and signatures). It is Cisco proprietary: obtain it from Cisco under Cisco's terms (this work hosts and links nothing of Cisco's), keep every image built from it in a **private** registry, and never commit it, the NED or the image. [N]
 - **Tools.** Rootless Podman, `curl`, `python3`, `datumctl` with the `compute` plugin, a Datum project with Compute enabled ([enable Compute](https://www.datum.net/docs/compute/limits-and-quotas#enable-compute) [D]).
 - **Disk.** About 6 GB free on a real filesystem. `prepare.sh` unpacks roughly 1.5 GB into a temp dir; on our host `/tmp` is a small tmpfs and the unpack failed with `Disk quota exceeded` and a `tar` failure until we set `TMPDIR` to a directory on disk (§15) [V].
 - **A private registry** and a way for Datum to pull from it (§5).
@@ -85,7 +85,7 @@ export TMPDIR=$HOME/.cache/nso-tmp && mkdir -p "$TMPDIR"       # a directory on 
 podman build --format docker -t nso-local:6.7-lab -f Containerfile .
 ```
 
-`--format docker` keeps the image's `HEALTHCHECK`. Expected: `Successfully tagged localhost/nso-local:6.7-lab`, image about 1.46 GB unpacked [V].
+`--format docker` keeps the image's `HEALTHCHECK`. Expected: `Successfully tagged localhost/nso-local:6.7-lab`, image about 1.46 GB unpacked [V]. The build has 10 steps; a full `prepare.sh` and no-cache build log is in `data/15-prepare-and-build.txt` [V].
 
 What the overlay changes, and why:
 
@@ -102,6 +102,10 @@ What the overlay changes, and why:
 | `/netsim/run.sh` | Entrypoint for the device role (§6) |
 
 The patched `ncs.conf` is byte-identical to the one the October overlay shipped (`diff` empty), and the rebuilt image boots to NSO `phase: 2` in 41 s with RESTCONF 200 / wrong password 401 [V].
+
+**Baseline: Cisco's image under the same limits [V].** Cisco's unchanged image and the repackaged image were started side by side with the same flags: an IPv6-only Podman network (`podman network create --subnet fd42:6e73:6f::/64 cnso-v6only`), `--security-opt no-new-privileges`, `--memory 2g`, no volume, and the same `ADMIN_*` and `EXTRA_ARGS`. Cisco's image printed `sudo: The "no new privileges" flag is set`, then `Permission denied` on `/nso/etc/ncs.crypto_keys`, the SSH host key and `/nso/etc/ssl`, then crashed in `confd_crypto` (`function_clause`) and exited with code 19 after 14 s. The repackaged image reached `phase: 2` within 48 s, listened on `[::]:8080`, and from a second container on the IPv6-only network answered RESTCONF 200 (right password) and 401 (wrong password). This confirms the two October field notes on `sudo` and `/nso/etc` [N]. Transcript: `data/14-stock-vs-repackaged.txt`; figure `assets/04-stock-vs-repack.png`.
+
+![Two panels. Left, Cisco's image, unchanged: sudo blocked, Permission denied on /nso/etc, crash in confd_crypto, exit 19 after 14 seconds. Right, the repackaged image: phase 2, listening on [::]:8080, RESTCONF 200 and 401 over IPv6](assets/04-stock-vs-repack.png)
 
 ## 4. Local preflight
 
@@ -346,7 +350,7 @@ Facts that decide which devices NSO can reach today [D] unless tagged:
 | Symptom | Cause | Fix |
 |---|---|---|
 | `prepare.sh`: `tar: Exiting with failure status`, `Disk quota exceeded` | `mktemp -d` landed on a small tmpfs `/tmp` | `export TMPDIR` to a directory on disk |
-| NSO crashes at start on Datum, `confd_crypto` function_clause [N] | `/nso/etc` root-owned and `sudo` blocked | `chown -R nso:nso /nso/etc` at build |
+| NSO crashes at start, `confd_crypto` function_clause [N][V] | `/nso/etc` root-owned and `sudo` blocked | `chown -R nso:nso /nso/etc` at build |
 | `run-nso.sh` exits after start [N] | `10-cron-logrotate.sh` calls `sudo` | remove the hook |
 | `curl: (56) Connection reset by peer` to a published local port | NSO listens on `::` only, Podman forwards over IPv4 | run curl inside the container, or use `[::1]` |
 | netsim: `cp … ssh_host_rsa_key: Permission denied`, `Failed to install`, `./start.sh: No such file` | host keys `root:0600` | chown at build |
@@ -388,8 +392,10 @@ All on 2026-12-11, in one lab project, Workloads in `us-east-1` unless stated. F
 | 12 | JSON-RPC under `Enforce` | `login` 200 | `11-waf-jsonrpc.txt` |
 | 13 | Timestamped drift run for the animation | 8 steps, about 10 s of API calls, 85 NSO log lines in the window; the device step took 7.5 s because of `datumctl compute exec` | `12-drift-capture.json` |
 | 14 | Cold start: apply to first 200 to device synced | 71.3 s to NSO answering, about 74 s to a synced device (one run) | `13-apply-to-ready.json` |
+| 15 | Cisco's image vs the repackaged image, local, same limits | Cisco's: `sudo` blocked, `Permission denied`, exit 19 after 14 s. Ours: `phase: 2`, RESTCONF 200 / 401 over IPv6 | `14-stock-vs-repackaged.txt` |
+| 16 | `prepare.sh` and a no-cache build | image loaded, NED unpacked, 10 build steps | `15-prepare-and-build.txt` |
 
-Figures: `assets/10-run-drift.gif` is built from `data/12-drift-capture.json` by `assets/lab/build_drift.py`, with waits trimmed. `assets/08-map-steps.gif` is drawn by `assets/lab/build_map.py` from a public-domain US states outline; its 7 ms and 73 ms are the medians in §9. `assets/lab/build_figs.py` draws the dot plot (`data/06-tcp-rtt.txt`) and the timeline (`data/13-apply-to-ready.json`). `assets/02-request-path.png` is rendered from the Mermaid source in `assets/02-request-path.md`.
+Figures: `assets/03-repackage.png` and `assets/04-stock-vs-repack.png` are drawn by `assets/lab/build_repack.py`; the text in 04 is copied from `data/14-stock-vs-repackaged.txt`. `assets/10-run-drift.gif` is built from `data/12-drift-capture.json` by `assets/lab/build_drift.py`, with waits trimmed. `assets/08-map-steps.gif` is drawn by `assets/lab/build_map.py` from a public-domain US states outline; its 7 ms and 73 ms are the medians in §9. `assets/lab/build_figs.py` draws the dot plot (`data/06-tcp-rtt.txt`) and the timeline (`data/13-apply-to-ready.json`). `assets/02-request-path.png` is rendered from the Mermaid source in `assets/02-request-path.md`.
 
 `assets/07-nso-ui-devices.png` is a real screenshot of NSO's web UI (Device management) taken through the public URL by `assets/lab/scripts/ui_screenshot.js` (Puppeteer in the mermaid-cli image; `HOST` and `NSO_PW` come from the environment). Notes: the login form is a custom-element page, so the script types into the auto-focused Username field and Tabs twice (the first Tab lands on the clear button) before the password; login occasionally needs a second attempt, which the script retries. The UI opens with a banner saying the NSO license has expired or is not sufficient for the setup; the script dismisses it before the screenshot, so the image doesn't show it. The image is cropped to the table (no header, hostname or login); the full page carries Cisco branding because it is Cisco's product.
 

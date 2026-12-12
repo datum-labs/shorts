@@ -1,5 +1,5 @@
 ---
-title: Cisco NSO on Datum Compute
+title: Repackaging Cisco NSO for Datum Compute
 author: Daniel Lotterman
 date: Draft, Dec 2026
 reference file: https://github.com/datum-labs/shorts/blob/main/shorts/cisco-nso/short-cisco-nso-reference.md
@@ -9,23 +9,107 @@ reference file: https://github.com/datum-labs/shorts/blob/main/shorts/cisco-nso/
 
 *Datum Compute · Cisco NSO 6.7 · lab capture 11 Dec 2026. Cisco and Cisco NSO are trademarks of Cisco Systems, Inc. This Short is not affiliated with or endorsed by Cisco.*
 
-Cisco NSO runs on Datum Compute and manages devices on the same Datum network. In our lab, NSO found a configuration change made directly on a device and showed the exact lines that changed. Each NSO call took less than 0.4 seconds.
+Cisco ships NSO as a container image. We took Cisco's image, added a Containerfile of ten instructions, and ran the result on Datum Compute. NSO then managed two simulated devices that also ran on Datum, in two locations, over Datum's private network.
 
-The devices in the lab are simulated. Physical devices on a LAN are out of scope.
+This Short shows the repackaging: what is in Cisco's bundle, what had to change for Datum Compute, and why each change was needed. The same checks apply to other network software that a vendor ships as a container image.
 
 ## Terms used here
 
 - **NSO:** Cisco Network Services Orchestrator. NSO keeps a copy of each device's configuration and compares the copy with the device.
-- **netsim:** the device simulator that ships with NSO. netsim uses the same device driver (NED) as a real Cisco IOS device.
+- **NED:** the NSO device driver for one device type. This lab uses the Cisco IOS NED.
+- **netsim:** the device simulator that ships with NSO. netsim uses the same NED as a real Cisco IOS device.
 - **Workload:** a container image deployed on Datum Compute. Each running copy of a Workload is an **Instance**.
 
-## NSO and two devices run as Workloads in two locations
+## Datum Compute runs an image you build, on the network
+
+Network providers that host virtual devices usually run them from a catalog of vendor images. The catalog decides what you can run. Some application platforms run any container image, but start and control it from their own request handlers.
+
+Datum Compute runs a container image that you build. Each Instance gets an IPv6 address and a private DNS name on the Datum network, in every location. You can repackage vendor software yourself, and the result runs on the same private network as your other Workloads.
+
+## Cisco's bundle contains an image and a NED
+
+Get NSO from Cisco, under Cisco's terms. This Short does not host or link any Cisco software. We used the NSO 6.7 free trial.
+
+![Diagram. Cisco's NSO free-trial bundle, one signed self-extracting file of about 864 MB, goes through prepare.sh into Cisco's image, cisco-nso-prod:6.7, and the IOS NED; the installer script is not run. A Containerfile adds layers on top of Cisco's unchanged layers: environment for plain HTTP and a 1 GiB Java heap, a RUN step that patches ncs.conf, removes the sudo hook and changes owners, a copy of the NED, the netsim start script and SSH host key owners. The image is pushed to a private registry and runs as two Workloads: NSO with a public HTTPS URL in us-east-1, and a simulated IOS device with no public URL in us-east-1 and us-west-1](assets/03-repackage.png)
+
+The trial is one signed, self-extracting file of about 864 MB. The file holds an OCI image archive, NED archives and signatures. `prepare.sh` copies the image archive and the IOS NED out of the file. The script does not run Cisco's installer.
+
+```text
+$ ./prepare.sh ~/nso-6.7-freetrial.container-image-prod.linux.x86_64.signed.bin
+Getting image source signatures
+Copying blob sha256:9e9764e4b7ad…
+Copying blob sha256:8ccf53d2705a…
+Copying blob sha256:0444bb5deeba…
+Copying config sha256:ee26886db589…
+Writing manifest to image destination
+Loaded image: docker.io/library/cisco-nso-prod:6.7
+$ ls packages/
+cisco-ios-cli-6.114
+```
+
+Keep any image you build from Cisco's software in a private registry.
+
+## Each change matches one Datum Compute constraint
+
+Cisco's image expects IPv4, `sudo`, a mounted volume, and web requests addressed to `localhost`. A Datum Compute Instance has none of these. Each row is one change in the Containerfile:
+
+| Datum Compute | Cisco's default | Change |
+|---|---|---|
+| Instances are IPv6-only | NSO listens on `0.0.0.0` | Listen on `::` |
+| No privilege escalation | A start-up hook runs `sudo`, fails, and stops the container | Remove the hook |
+| No privilege escalation | `sudo` changes the owner of `/nso/etc` at start | Change the owner at build time |
+| No volumes | NEDs are mounted from a volume | Copy the NED into the image |
+| HTTPS proxy in front | The web UI rejects any `Host` other than `localhost` | Turn off the host-name match |
+| HTTPS proxy in front | The plain-HTTP listener is off | Turn on plain HTTP on 8080; the proxy terminates TLS |
+| 2 GiB Instance | Java heap of 4 GiB | Java heap of 1 GiB |
+| Password from a Secret | PAM login only | Turn on NSO local login |
+
+Three of the changes are edits to Cisco's `ncs.conf`, made by `patch_ncs_conf.py` during the build. The rest of the Containerfile:
+
+```dockerfile
+FROM docker.io/library/cisco-nso-prod:6.7
+COPY patch_ncs_conf.py /tmp/patch_ncs_conf.py
+ENV NCS_WEBUI_TRANSPORT_TCP=true \
+    NCS_JAVA_VM_OPTIONS="-Xmx1g -XX:+UseG1GC -XX:+UseStringDeduplication"
+EXPOSE 8080
+USER root
+RUN python3 /tmp/patch_ncs_conf.py /defaults/ncs.conf && rm /tmp/patch_ncs_conf.py \
+ && rm -f /etc/ncs/post-ncs-start.d/10-cron-logrotate.sh && chown -R nso:nso /nso/etc
+COPY --chown=998:997 packages/ /nso/run/packages/
+COPY --chmod=0755 netsim-run.sh /netsim/run.sh
+RUN chown nso:nso /opt/ncs/current/netsim/confd/etc/confd/ssh/ssh_host_*
+USER nso
+```
+
+The last three instructions let the same image run netsim as a device. netsim needed two more fixes. Its SSH host keys belong to `root`, so the build changes their owner. netsim listens on IPv4 only, so `netsim-run.sh` changes its listeners to `::`.
+
+We ran Cisco's image and the repackaged image side by side, under the same limits as a Datum Compute Instance:
+
+![Two panels. Left, Cisco's image, unchanged: sudo is blocked by the no-new-privileges flag, writes to /nso/etc fail with Permission denied, NSO's crypto component crashes, and the container exits with code 19 after 14 seconds. Right, the repackaged image: NSO reaches phase 2, listens on [::]:8080, and answers RESTCONF over IPv6 with HTTP 200 for the right password and 401 for a wrong one](assets/04-stock-vs-repack.png)
+
+*Local Podman run: IPv6-only network, no privilege escalation, no volume, 2 GiB.*
+
+## Check these in any vendor image
+
+The table above is a checklist for other vendor software, such as container network functions (CNFs), virtual network functions (VNFs), and monitoring or operations tools:
+
+1. **Listen address.** An IPv4 address such as `0.0.0.0` cannot be reached on an IPv6-only Instance.
+2. **Root at start.** Find `sudo` and other privileged steps in the start-up scripts. Move them into the build.
+3. **File owners.** Directories the process writes to must belong to the user the process runs as.
+4. **Volumes.** Copy packages, licenses and configuration into the image.
+5. **State.** Data on the Instance's disk is lost when the Instance restarts.
+6. **Proxy.** Check for host-name checks and for TLS that the proxy already provides.
+7. **Memory.** Compare the default heap or cache sizes with the Instance type.
+
+CNFs and most monitoring and operations tools ship as container images, so the checks apply directly. VNFs that ship only as virtual-machine images need a container build first. We tested only NSO.
+
+## The repackaged image runs NSO and two devices
 
 ![Animated map in four steps. 1: NSO runs as a Workload in us-east-1 (Ashburn) with a public HTTPS URL. 2: a device starts in the same location; NSO connects over SSH, 7 ms. 3: a second device starts in us-west-1 (San Jose); NSO connects over SSH, 73 ms. 4: NSO runs check-sync on both devices, and both are in sync](assets/08-map-steps.gif)
 
 *Times are median TCP connect times from NSO, 10 samples each.*
 
-NSO and the devices run from one container image. The device Workloads start a different command:
+NSO and the devices run from the same image. The device Workloads start a different command:
 
 ```yaml
 # NSO
@@ -42,13 +126,7 @@ containers:
     ports: [{name: cli, port: 10022}, {name: netconf, port: 12022}]
 ```
 
-Only NSO has a public URL. The devices have no public address.
-
-## NSO reaches each device by its private DNS name
-
-Every Instance has a private DNS name, `<instance>.instances.datum.internal`, that resolves inside the Datum network. NSO uses the name as the device address.
-
-`add-device.sh` makes four calls to NSO's REST API (RESTCONF): add the device, fetch its SSH host keys, connect, and copy the device's configuration into NSO (`sync-from`).
+Only NSO has a public URL. NSO uses each device's private DNS name, `<instance>.instances.datum.internal`, as the device address:
 
 ```text
 $ scripts/add-device.sh https://$NSO_URL admin:$PW ios0 \
@@ -59,20 +137,15 @@ connect: "info": "(admin) Connected to ios0 - fd20:0:52:1:0:2:::10022"
 sync-from: "result": true
 ```
 
-The script took 3.6 seconds over the public URL.
+## NSO finds a change made on the device
 
-## check-sync finds a change made on the device
-
-The change is a new hostname and an SNMP community, typed into the device's command line. NSO is not involved in the change. NSO then makes four calls: `check-sync`, `compare-config`, `sync-from` and `check-sync`.
+We changed the device's hostname and added an SNMP community from the device's command line. NSO's `check-sync` reported `out-of-sync`, and `compare-config` showed the changed lines:
 
 ![Three panels on one timeline. Left, the device command line: enable, configure terminal, hostname core-sw-07, an SNMP community, end. Middle, NSO's REST API: check-sync returns in-sync, then out-of-sync after the change; compare-config shows the diff; sync-from and check-sync return in-sync. Right, NSO's log lines for each call](assets/10-run-drift.gif)
 
 *Left: the device command line. Middle: NSO's REST API. Right: NSO's log, read with `datumctl telemetry logs`.*
 
 ```text
-== check-sync
-  "result": "out-of-sync"
-
 == compare-config
    device ios0 {
      config {
@@ -82,18 +155,11 @@ The change is a new hostname and an SNMP community, typed into the device's comm
 +        community lab-ro { RO; }
 ```
 
-- `check-sync` reports `out-of-sync`.
-- `compare-config` shows the changed lines.
-- `sync-from` copies the device's configuration into NSO.
-- The second `check-sync` reports `in-sync`.
+Each NSO call took less than 0.4 seconds.
 
-NSO's web UI is at the same public URL:
+## Devices outside Datum were not tested
 
-![NSO's Device management table: devices ios0 and ioswest, each on port 10022 with a private Datum DNS name, and the time each was last in sync](assets/07-nso-ui-devices.png)
-
-## Physical devices on a LAN were not tested
-
-Datum Connect is in preview, and one direction for Connect is reaching devices on a LAN. This Short did not test Connect. The lab devices run as Workloads on the Datum network.
+The lab devices run as Workloads on the Datum network. Reaching physical devices, or devices in another network, needs Datum features that are not released, such as Datum Connect, which is in preview. This Short did not test them.
 
 ## Limits we found in the lab
 
