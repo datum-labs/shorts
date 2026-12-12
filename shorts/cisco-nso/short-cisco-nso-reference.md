@@ -75,17 +75,24 @@ Contents
 
 ## 3. Build the image
 
-Files: [`assets/lab/`](assets/lab/README.md). The bundle is sliced, not executed: `prepare.sh` extracts the OCI archive and the NED tarball from the self-extracting archive and never runs the vendor script [N].
+Files: [`assets/lab/`](assets/lab/README.md); the ordered run, with expected output at each step, is in [the lab README](assets/lab/README.md#run-it-in-order). `prepare.sh` does not run Cisco's installer script. It lists the bundle's archive, copies out the image archive, the IOS NED archive, their `.signature` files, `tailf.cer` and Cisco's verification program by exact name, and checks both archives with the command from Cisco's `README.signature` (`cisco_x509_verify_release.py3 -e tailf.cer -i FILE -s FILE.signature -v dgst --algo sha512`). Cisco's program verifies `tailf.cer` against Cisco's root and intermediate CA certificates (`crcam2.cer`, `innerspace.cer`, which it downloads from `www.cisco.com/security/pki/` and checks against SHA-256 hashes written in the program, or reads from `CISCO_CA_DIR`), then verifies the file's signature. If either check fails, `prepare.sh` stops before loading anything [V].
+
+Not running the installer does not by itself prove the files are Cisco's; the signature check does. Earlier versions of `prepare.sh` skipped it.
 
 ```bash
 cd shorts/cisco-nso/assets/lab
 export TMPDIR=$HOME/.cache/nso-tmp && mkdir -p "$TMPDIR"       # a directory on real disk, see §2
 ./prepare.sh ~/nso-6.7-freetrial.container-image-prod.linux.x86_64.signed.bin
-# → "Loaded image: docker.io/library/cisco-nso-prod:6.7", and ./packages/cisco-ios-cli-6.114/
+# → "Successfully verified the signature of …" twice, "Loaded image: docker.io/library/cisco-nso-prod:6.7",
+#   and ./packages/cisco-ios-cli-6.114/
 podman build --format docker -t nso-local:6.7-lab -f Containerfile .
 ```
 
-`--format docker` keeps the image's `HEALTHCHECK`. Expected: `Successfully tagged localhost/nso-local:6.7-lab`, image about 1.46 GB unpacked [V]. The build has 10 steps; a full `prepare.sh` and no-cache build log is in `data/15-prepare-and-build.txt` [V].
+`--format docker` keeps the image's `HEALTHCHECK`. Expected: `Successfully tagged localhost/nso-local:6.7-lab`, image about 1.46 GB unpacked [V]. The build has 10 steps; the `prepare.sh` run with both signature checks and a no-cache build log are in `data/15-prepare-and-build.txt` [V].
+
+**tar.** `prepare.sh` finds the members' exact names with `tar -t` and extracts by those names, so it does not depend on wildcard matching. An earlier version passed `nso-*…` patterns to `tar -x`; GNU tar 1.35 matched them only because Cisco's archive stores names without a `./` prefix, and failed with exit code 2 on an archive that has the prefix. Tested with GNU tar 1.35; bsdtar was not tested [V].
+
+![Diagram of the repackaging. Cisco's bundle goes through prepare.sh into Cisco's image and the IOS NED. The Containerfile's layers sit on Cisco's unchanged layers, each tagged with the Datum limit it answers: ENV for plain HTTP and a 1 GiB heap (proxy, 2 GiB), RUN to patch ncs.conf, remove the sudo hook and chown (IPv6, no sudo, proxy), COPY of the NED (no persistent disk), the netsim start script and host key owners (device role). The image goes to a private registry and runs as the NSO Workload and the simulated device Workloads](assets/03-repackage-layers.png)
 
 What the overlay changes, and why:
 
@@ -137,7 +144,11 @@ podman tag localhost/nso-local:6.7-lab ghcr.io/YOUR-USER/datum-cnso:6.7-lab
 podman push ghcr.io/YOUR-USER/datum-cnso:6.7-lab --digestfile digest.txt   # → sha256:…
 ```
 
-**Pull secret.** A `kubernetes.io/dockerconfigjson` Secret referenced from `imagePullSecrets` works on `general-purpose` ([private registries](https://www.datum.net/docs/compute/configuration#use-images-from-a-private-registry)) [D][V]. Build it from a token **without echoing the token**, and apply it with `datumctl apply -f -`.
+**Pull secret.** A `kubernetes.io/dockerconfigjson` Secret referenced from `imagePullSecrets` works on `general-purpose` ([private registries](https://www.datum.net/docs/compute/configuration#use-images-from-a-private-registry)) [D][V]. Build it from a token **without echoing the token**: `scripts/pull_secret.py` reads the token from a file and prints the Secret only into a pipe.
+
+```bash
+python3 scripts/pull_secret.py ghcr.io YOUR-USER ~/.config/ghcr-read.token | datumctl apply -f -   # Secret registry-credentials
+```
 
 > **Warning: use a narrow token.** In the lab run the pull secret was created from a broad GitHub CLI token (scopes `repo`, `workflow`, `write:packages`, …). A pull secret only needs `read:packages`. Create a dedicated fine-scoped PAT for the Secret. The lab's pull secret was deleted on 2026-12-11, after the Instances had pulled the image, and the token it held is being revoked. A Datum Secret is readable by anyone with access to the project's Secrets [?].
 
@@ -146,7 +157,10 @@ podman push ghcr.io/YOUR-USER/datum-cnso:6.7-lab --digestfile digest.txt   # →
 ```bash
 echo "NSO_ADMIN_PASSWORD=$(openssl rand -hex 16)" > .env        # gitignored
 python3 scripts/datum_secret.py .env | datumctl apply -f -       # Secret datum-cnso-env, value "$0$<pw>"
+PW=$(sed -n 's/^NSO_ADMIN_PASSWORD=//p' .env)                   # used by the commands below
 ```
+
+`.env`, `packages/`, `digest.txt` and the filled-in manifests (`*.local.yaml`) are listed in `assets/lab/.gitignore`.
 
 NSO reads a `$0$` prefix as "cleartext password" and is only applied on first start of an empty database [N].
 
@@ -213,7 +227,8 @@ The guest reported `MemTotal` 681,848 kB and `SwapTotal` 0, so plain RAM was not
 
 ```bash
 H=$(datumctl get httpproxy cnso-lab -o jsonpath='{.status.hostnames[0]}')
-scripts/add-device.sh https://$H admin:$PW ios0 cnso-lab-ios-us-east-us-east-1-0.instances.datum.internal
+DEV=$(datumctl get instances -l compute.datumapis.com/workload-name=cnso-lab-ios -o jsonpath='{.items[0].metadata.name}')
+scripts/add-device.sh https://$H "admin:$PW" ios0 $DEV.instances.datum.internal     # $PW from §5
 ```
 
 Expected [V]: `add: HTTP 204`, `fetch-host-keys` → `"result": "updated"` with fingerprints, `connect` → `"info": "(admin) Connected to ios0 - fd20:0:52:1:0:2:::10022"`, `sync-from` → `"result": true`.
@@ -237,7 +252,11 @@ Result [V] (`data/04-drift-demo.txt`; the animation in the short is a second, ti
 | out-of-band change | on the device, NSO not involved | none |
 | detect | `check-sync` | `out-of-sync` (`got:`/`expected:` checksums) |
 | explain | `compare-config` | diff: `- hostname ios0;` `+ hostname core-sw-07;` `+ community lab-ro { RO; }` |
-| recover | `sync-from`, then `check-sync` | `in-sync` |
+| accept | `sync-from`, then `check-sync` | `in-sync` |
+
+**`sync-from` accepts the change; it does not undo it.** `sync-from` copies the device's configuration into NSO, so after it the device keeps `hostname core-sw-07` and the SNMP community, and NSO's copy now matches. To undo a change, call `sync-to` instead: NSO pushes its copy to the device. A local run on one NSO and one netsim device shows both (`data/16-sync-from-vs-sync-to.txt`): after `sync-from` the community `lab-ro` stayed on the device; after a second change and `sync-to`, the new community `drift-rw` was gone and `lab-ro`, which NSO's copy now had, stayed [V]. On a real network, which of the two is right depends on whether the change on the device was wanted.
+
+The diff above shows `- hostname ios0;` because an earlier run of the script's cleanup step had set that hostname; netsim starts with none. The cleanup step now runs `no hostname`.
 
 **The baseline must not already contain the change.** The first attempt reported `in-sync` after the change. An earlier manual change had already been absorbed by the baseline `sync-from`, so the scripted change altered nothing. Resetting the device and re-running gave the sequence above. Any drift test needs a baseline that does not already contain the change [V].
 
@@ -393,9 +412,11 @@ All on 2026-12-11, in one lab project, Workloads in `us-east-1` unless stated. F
 | 13 | Timestamped drift run for the animation | 8 steps, about 10 s of API calls, 85 NSO log lines in the window; the device step took 7.5 s because of `datumctl compute exec` | `12-drift-capture.json` |
 | 14 | Cold start: apply to first 200 to device synced | 71.3 s to NSO answering, about 74 s to a synced device (one run) | `13-apply-to-ready.json` |
 | 15 | Cisco's image vs the repackaged image, local, same limits | Cisco's: `sudo` blocked, `Permission denied`, exit 19 after 14 s. Ours: `phase: 2`, RESTCONF 200 / 401 over IPv6 | `14-stock-vs-repackaged.txt` |
-| 16 | `prepare.sh` and a no-cache build | image loaded, NED unpacked, 10 build steps | `15-prepare-and-build.txt` |
+| 16 | `prepare.sh` with Cisco's signature checks, and a no-cache build | both signatures verified, image loaded, NED unpacked, 10 build steps | `15-prepare-and-build.txt` |
+| 17 | `sync-from` vs `sync-to`, local | `sync-from` keeps the device's change; `sync-to` removes it | `16-sync-from-vs-sync-to.txt` |
+| 18 | The lab README's lookups, registration and drift steps, as written, on the live lab (including the first drift run on the `us-west-1` device) | all as expected | `17-runbook-check.txt` |
 
-Figures: `assets/03-repackage.png` and `assets/04-stock-vs-repack.png` are drawn by `assets/lab/build_repack.py`; the text in 04 is copied from `data/14-stock-vs-repackaged.txt`. `assets/10-run-drift.gif` is built from `data/12-drift-capture.json` by `assets/lab/build_drift.py`, with waits trimmed. `assets/08-map-steps.gif` is drawn by `assets/lab/build_map.py` from a public-domain US states outline; its 7 ms and 73 ms are the medians in §9. `assets/lab/build_figs.py` draws the dot plot (`data/06-tcp-rtt.txt`) and the timeline (`data/13-apply-to-ready.json`). `assets/02-request-path.png` is rendered from the Mermaid source in `assets/02-request-path.md`.
+Figures: `assets/03-repackage.png` (the simple flow in the Short), `assets/03-repackage-layers.png` (§3) and `assets/04-stock-vs-repack.png` (§3) are drawn by `assets/lab/build_repack.py`; the text in 04 is copied from `data/14-stock-vs-repackaged.txt`. `assets/10-run-drift.gif` is built from `data/12-drift-capture.json` by `assets/lab/build_drift.py`, with waits trimmed. `assets/08-map-steps.gif` is drawn by `assets/lab/build_map.py` from a public-domain US states outline; its 7 ms and 73 ms are the medians in §9. `assets/lab/build_figs.py` draws the dot plot (`data/06-tcp-rtt.txt`) and the timeline (`data/13-apply-to-ready.json`). `assets/02-request-path.png` is rendered from the Mermaid source in `assets/02-request-path.md`.
 
 `assets/07-nso-ui-devices.png` is a real screenshot of NSO's web UI (Device management) taken through the public URL by `assets/lab/scripts/ui_screenshot.js` (Puppeteer in the mermaid-cli image; `HOST` and `NSO_PW` come from the environment). Notes: the login form is a custom-element page, so the script types into the auto-focused Username field and Tabs twice (the first Tab lands on the clear button) before the password; login occasionally needs a second attempt, which the script retries. The UI opens with a banner saying the NSO license has expired or is not sufficient for the setup; the script dismisses it before the screenshot, so the image doesn't show it. The image is cropped to the table (no header, hostname or login); the full page carries Cisco branding because it is Cisco's product.
 
@@ -441,6 +462,7 @@ for w in cnso-lab cnso-lab-ios cnso-lab-ios-west; do datumctl compute destroy $w
 datumctl delete trafficprotectionpolicy cnso-lab    # compute destroy also removed the HTTPProxy and NetworkService in our run; check and delete them if not
 datumctl delete secret datum-cnso-env registry-credentials   # registry-credentials may already be gone
 datumctl compute workloads | grep cnso     # must print nothing
+datumctl get httpproxy,networkservice | grep cnso-lab   # must print nothing; delete any that remain
 ```
 
 A temporary copy used for the cold-start timing (`cnso-t`) was destroyed and the inventory verified empty of `cnso-t` (the Workload, HTTPProxy and NetworkService went with `compute destroy`; the TrafficProtectionPolicy needed `datumctl delete`) [V].

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Draw the two repackaging figures, in the palette of build_drift.py:
 
-  03-repackage.png        Cisco's bundle -> prepare.sh -> Cisco's image + NED -> overlay -> NSO and device Workloads
+  03-repackage.png        the same flow, simple and large enough to read on a phone (used in the story)
+  03-repackage-layers.png Cisco's bundle -> prepare.sh -> Cisco's image + NED -> each overlay layer -> Workloads (reference)
   04-stock-vs-repack.png  Cisco's image vs the repackaged image under the same Datum-like limits
 
 Text in 04 is copied from data/14-stock-vs-repackaged.txt (a real local run); nothing is invented.
@@ -129,7 +130,7 @@ for i, (title, lines, fill, outline) in enumerate([
     text(d, x + 10, by + 40, title, F_H)
     for j, l in enumerate(lines):
         text(d, x + 10, by + 58 + j * 15, l, F_S, NAVY if j == 0 else MUTED)
-save(im, W, H, "03-repackage.png")
+save(im, W, H, "03-repackage-layers.png")
 
 # ---------------------------------------------------------------- 04: stock vs repackaged
 W, H = 1000, 400
@@ -179,3 +180,32 @@ for i, (title, fill, outline, lines, status) in enumerate(panels):
         text(d, x + 10, PT + 42 + j * 18, l, F_S, col)
 text(d, 20, 380, "Full output: assets/lab/data/14-stock-vs-repackaged.txt. Stack traces and key-generation progress cut.", F_S, GREY)
 save(im, W, H, "04-stock-vs-repack.png")
+
+# ---------------------------------------------------------------- 03: simple flow, phone-readable
+W, H = 640, 560
+im, d = canvas(W, H)
+FT, FB, FS = font(SANS, 22), font(SANS, 17), font(SANS_R, 15)
+d.text((24 * S, 18 * S), "Repackaging Cisco's NSO image", font=FT, fill=NAVY)
+
+def card(x, y, w, h, title, sub, fill=PANEL, outline=PANEL_S):
+    box(d, x, y, w, h, fill, outline, 10)
+    d.text(((x + 14) * S, (y + 12) * S), title, font=FB, fill=NAVY)
+    d.text(((x + 14) * S, (y + 38) * S), sub, font=FS, fill=MUTED)
+
+def down(y1, y2, label):
+    arrow(d, 168, y1, 168, y2)
+    d.text((182 * S, (y1 + (y2 - y1) / 2 - 10) * S), label, font=FS, fill=MUTED)
+
+card(24, 60, 592, 70, "Cisco's NSO bundle", "from Cisco, under Cisco's terms", SAND)
+down(130, 178, "prepare.sh: check signatures, unpack")
+card(24, 180, 288, 70, "Cisco's image", "unchanged layers")
+card(328, 180, 288, 70, "IOS NED", "device driver")
+down(250, 298, "Containerfile: 10 build steps")
+card(24, 300, 592, 70, "Repackaged image", "kept in a private registry", LIME, LIME_S)
+down(370, 418, "datumctl apply")
+card(24, 420, 288, 92, "NSO controller", "public HTTPS URL", LIME, LIME_S)
+d.text((38 * S, 480 * S), "us-east-1", font=FS, fill=MUTED)
+card(328, 420, 288, 92, "Simulated devices", "private network only")
+d.text((342 * S, 480 * S), "us-east-1, us-west-1", font=FS, fill=MUTED)
+d.text((24 * S, 528 * S), "Datum Compute · lab capture 2026-12-11", font=FS, fill=GREY)
+save(im, W, H, "03-repackage.png")

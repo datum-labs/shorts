@@ -1,0 +1,18 @@
+# Local files the lab creates. Never commit them.
+
+# The NSO admin password (scripts/datum_secret.py reads it) and any registry token file
+.env
+*.token
+# Cisco software: the NED that prepare.sh unpacks, and any bundle or archive copied here.
+# Get these from Cisco, under Cisco's terms; this repository hosts none of them.
+packages/
+*.signed.bin
+*.tar.gz
+*.tgz
+*.signature
+*.cer
+# Build and render leftovers
+digest.txt
+frames/
+__pycache__/
+*.local.yaml

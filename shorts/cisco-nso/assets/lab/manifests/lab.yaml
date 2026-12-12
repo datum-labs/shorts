@@ -1,5 +1,5 @@
 # Cisco Crosswork NSO 6.7 on Datum Compute, general-purpose. Single instance, public HTTPS.
-# Admin password comes from the datum-cnso-env Secret (deploy/datum_secret.py from .env).
+# Admin password comes from the datum-cnso-env Secret (scripts/datum_secret.py from .env).
 # Storage is the instance's ephemeral disk: the CDB is lost when the instance is replaced.
 apiVersion: compute.datumapis.com/v1alpha
 kind: Workload
