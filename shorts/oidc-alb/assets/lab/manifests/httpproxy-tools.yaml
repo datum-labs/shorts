@@ -1,0 +1,12 @@
+apiVersion: networking.datumapis.com/v1alpha
+kind: HTTPProxy
+metadata:
+  name: oidc-lab-tools
+  namespace: default
+spec:
+  rules:
+  - matches:
+    - path: {type: PathPrefix, value: /}
+    backends:
+    - networkService: {name: oidc-lab-grafana, port: http}
+      weight: 1

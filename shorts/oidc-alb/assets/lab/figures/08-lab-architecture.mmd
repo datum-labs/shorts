@@ -1,0 +1,58 @@
+---
+config:
+  theme: base
+  flowchart:
+    wrappingWidth: 300
+    padding: 10
+    subGraphTitleMargin:
+      top: 8
+      bottom: 14
+  themeVariables:
+    fontFamily: "DejaVu Sans, Verdana, sans-serif"
+    fontSize: "16px"
+    primaryColor: "#F6F5F1"
+    primaryTextColor: "#0C1D31"
+    primaryBorderColor: "#0C1D31"
+    lineColor: "#2F3F48"
+    clusterBkg: "#FBFAF7"
+    clusterBorder: "#B9B5AC"
+    labelBackground: "#F6F5F1"
+    edgeLabelBackground: "#F6F5F1"
+    mainBkg: "#F6F5F1"
+    actorBkg: "#F6F5F1"
+    actorBorder: "#0C1D31"
+    noteBkgColor: "#E6F59B"
+    noteBorderColor: "#7C8A2E"
+---
+flowchart LR
+  subgraph OUT["Callers"]
+    ghr["GitHub hosted runner"]:::cream
+    fjr["forgejo-runner v13.3.0<br/>Podman, workstation"]:::cream
+    pw["Headless Chromium<br/>Podman, workstation"]:::cream
+  end
+  subgraph DT["Datum · us-east-1"]
+    subgraph ALB["Datum ALB hostnames"]
+      dep["deploy<br/>jwt: GitHub"]:::navy
+      tools["tools<br/>oidc + jwt: Keycloak"]:::navy
+      ci["ci, combined<br/>jwt: GitHub, Forgejo<br/>oidc: Keycloak"]:::navy
+    end
+    hook["deploy hook<br/>Python, 20 lines"]:::lime
+    gf["Grafana 12<br/>auth proxy mode"]:::lime
+    echo["origin A, origin B<br/>echo servers"]:::cream
+    fjw["Forgejo 15.0.13"]:::cream
+  end
+  kc["Keycloak 26.8.2<br/>GCP VM · us-central1"]:::cream
+  ghr --> dep
+  ghr --> ci
+  fjr --> ci
+  pw --> tools
+  pw --> ci
+  dep --> hook
+  tools --> gf
+  ci --> echo
+  fjr <-->|"jobs, tokens"| fjw
+  ALB -->|"JWKS, code exchange"| kc
+  pw -->|"sign in"| kc
+  classDef navy fill:#0C1D31,stroke:#0C1D31,color:#F6F5F1
+  classDef lime fill:#E6F59B,stroke:#7C8A2E,color:#0C1D31
+  classDef cream fill:#F6F5F1,stroke:#8A8E99,color:#0C1D31

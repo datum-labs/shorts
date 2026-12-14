@@ -1,0 +1,26 @@
+# Forgejo Actions token -> Datum ALB, policy provider 'fj'. Captured 2026-12-11 (UTC ~23:40-23:47) from forgejo-runner v13.3.0 job logs.
+# Token: iss=https://<forgejo-host>/api/actions, aud=oidc-lab-api, sub=repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main
+
+## A. provider fj with remoteJWKS.uri = https://<forgejo-host>/api/actions/.well-known/keys  (lab/manifests/policy-fj-remote.yaml)
+[t2-correct-audience] token claims: {"aud":"oidc-lab-api","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main","ref":"refs/heads/main","event_name":"push","lifetime_s":3600}
+[t2-correct-audience] call#1 status=401 time_total=0.062466s "body":"Jwks remote fetch is failed"
+[t2-correct-audience] call#2 status=401 time_total=0.060467s "body":"Jwks remote fetch is failed"
+[t2-correct-audience] control(no-policy ALB, no token) status=200
+[t3-forged-headers] token claims: {"aud":"oidc-lab-api","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main","ref":"refs/heads/main","event_name":"push","lifetime_s":3600}
+[t3-forged-headers] call#1 status=401 time_total=0.063279s "body":"Jwks remote fetch is failed"
+[t3-forged-headers] call#2 status=401 time_total=0.060808s "body":"Jwks remote fetch is failed"
+[t3-forged-headers] control(no-policy ALB, no token) status=200
+
+## B. same JWKS URL fetched from outside Datum
+# cmd: curl -s -o /dev/null -w '%{http_code}' https://<forgejo-host>/api/actions/.well-known/keys   (from outside Datum: a workstation)
+200
+# cmd: curl -s https://<forgejo-host>/api/actions/.well-known/openid-configuration | jq '{issuer,jwks_uri}'
+{"issuer": "https://<forgejo-host>/api/actions", "jwks_uri": "https://<forgejo-host>/api/actions/.well-known/keys", "id_token_signing_alg_values_supported": ["RS256"]}
+
+## C. provider fj with localJWKS (keys pasted inline)  (lab/manifests/policy-fj-local.yaml)
+[t2-correct-audience] token claims: {"aud":"oidc-lab-api","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main","ref":"refs/heads/main","event_name":"workflow_dispatch","lifetime_s":3600}
+[t2-correct-audience] call#1 status=200 time_total=0.192978s {"origin":"echo-b","fj_event":"workflow_dispatch","fj_repo":"labadmin/oidc-lab-forgejo","fj_ref":"refs/heads/main","fj_wf":"labadmin/oidc-lab-forgejo/.forgejo/workflows/call.yml@refs/heads/main","x_plan":null,"authz_at_origin":true}
+[t2-correct-audience] call#2 status=200 time_total=0.202539s {"origin":"echo-b","fj_event":"workflow_dispatch","fj_repo":"labadmin/oidc-lab-forgejo","fj_ref":"refs/heads/main","fj_wf":"labadmin/oidc-lab-forgejo/.forgejo/workflows/call.yml@refs/heads/main","x_plan":null,"authz_at_origin":true}
+[t2-correct-audience] control(no-policy ALB, no token) status=200
+
+## D. control in the same policy: GitHub provider uses remoteJWKS on token.actions.githubusercontent.com and returns 200 (see 03-github-run.txt)

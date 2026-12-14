@@ -1,0 +1,63 @@
+# Origin lockdown. Lab capture 2026-12-12. datumctl compute deploy --http-port publishes a workload on its own Datum URL.
+# That URL does not pass through the ALB's SecurityPolicy. Removing it (delete the HTTPProxy datumctl made) leaves the ALB hostname as the only way in.
+
+######## deploy hook
+# 2026-12-12T03:44:04Z deploy hook's own auto-published URL, no token, forged headers
+{"deploying": "someone/else@0000000", "ref": "refs/heads/main"}
+HTTP 202
+# same request to the ALB hostname
+Jwt is missing
+HTTP 401
+# 2026-12-12T03:44:04Z datumctl delete httpproxy oidc-lab-hook
+Deleting in project "<project>"
+httpproxy.networking.datumapis.com "oidc-lab-hook" deleted from default namespace
+
+######## Grafana (auth proxy mode trusts X-WEBAUTH-USER)
+
+### direct Grafana URL (no ALB), headers={}  2026-12-12T03:50:28.875Z
+status 401 {"login": null, "email": null, "name": null, "isGrafanaAdmin": null, "orgId": null}
+
+### direct Grafana URL (no ALB), headers={'X-WEBAUTH-USER': 'admin'}  2026-12-12T03:50:29.364Z
+status 200 {"login": "admin", "email": "admin@localhost", "name": "", "isGrafanaAdmin": true, "orgId": 1}
+
+NAME               HOSTNAME                             PROGRAMMED   CERTIFICATES   AGE
+oidc-lab-deploy    <deploy-host>   True         True           20m
+oidc-lab-grafana   <grafana-direct-host>   True         True           2m2s
+oidc-lab-tools     <tools-host>     True         True           20m
+# 2026-12-12T03:50:48Z datumctl delete httpproxy oidc-lab-grafana
+Deleting in project "<project>"
+httpproxy.networking.datumapis.com "oidc-lab-grafana" deleted from default namespace
+2026-12-12T03:50:59Z direct+forged=000
+
+######## first lockdown run (earlier URL), then a later image redeploy without --http-port
+# 2026-12-12T03:42:41Z before: direct URL, forged header
+e}
+HTTP 200
+{'login': 'admin', 'isGrafanaAdmin': True}
+# 2026-12-12T03:42:41Z cmd: datumctl delete httpproxy oidc-lab-grafana
+Deleting in project "<project>"
+httpproxy.networking.datumapis.com "oidc-lab-grafana" deleted from default namespace
+NAME               LOCATIONS   MEMBERS   HEALTHY   READY   AGE
+oidc-lab-grafana   1           1         1         True    12m
+oidc-lab-hook      1           1         1         True    21m
+03:42:59 direct=000 tools=302
+# 2026-12-12T03:43:08Z after: direct URL, forged header
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to <grafana-direct-host>:443 
+HTTP 000
+
+Resolving workload "oidc-lab-grafana" in project <project>...
+  Placement "default": locations=[us-east-1], min=1
+  Runtime class:       general-purpose
+  Network:             oidc-lab-net
+  HTTP service:        port 3000, no Datum-managed URL
+  workload/oidc-lab-grafana updated
+Saved workload.yaml
+Waiting for rollout. Ctrl-C to detach (rollout continues in background).
+  PLACEMENT	LOCATION	UPDATED	READY	OLD	PHASE
+Rollout complete in 6s.
+  Port 3000 has no Datum-managed URL.
+  To publish it:  datumctl compute deploy oidc-lab-grafana --http-port 3000
+# 2026-12-12T03:44:20Z httpproxies after redeploy
+NAME              HOSTNAME                             PROGRAMMED   CERTIFICATES   AGE
+oidc-lab-deploy   <deploy-host>   True         True           14m
+oidc-lab-tools    <tools-host>     True         True           14m

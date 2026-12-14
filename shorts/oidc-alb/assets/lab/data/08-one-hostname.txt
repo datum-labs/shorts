@@ -1,0 +1,23 @@
+# One hostname, one SecurityPolicy (lab/manifests/securitypolicy-one-hostname.yaml): oidc login + passThroughAuthHeader + jwt providers kc (cookie), gha, fj.
+# Captured 2026-12-12 00:25-00:30 UTC.
+
+## No token, and a malformed bearer token (curl from a workstation)
+GET / (no token)                      -> 302 to <idp-host> sign-in
+GET / Authorization: Bearer not.a.jwt -> 401
+
+## Forgejo Actions job (workflow call-web.yml, runner v13.3.0)
+[w1-default-audience] token claims: {"aud":"https://<forgejo-host>/labadmin","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main","ref":"refs/heads/main","event_name":"workflow_dispatch","lifetime_s":3600}
+[w1-default-audience] call#1 status=403 time_total=0.067724s "body":"Audiences in Jwt are not allowed"
+[w2-correct-audience] token claims: {"aud":"oidc-lab-api","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main","ref":"refs/heads/main","event_name":"workflow_dispatch","lifetime_s":3600}
+[w2-correct-audience] call#1 status=200 time_total=0.230021s {"origin":"echo-b","fj_event":"workflow_dispatch","fj_repo":"labadmin/oidc-lab-forgejo","fj_ref":"refs/heads/main","fj_wf":"labadmin/oidc-lab-forgejo/.forgejo/workflows/call-web.yml@refs/heads/main","x_plan":null,"authz_at_origin":true}
+[w3-forged-headers] token claims: {"aud":"oidc-lab-api","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main","ref":"refs/heads/main","event_name":"workflow_dispatch","lifetime_s":3600}
+[w3-forged-headers] call#1 status=200 time_total=0.195587s {"origin":"echo-b","fj_event":"workflow_dispatch","fj_repo":"labadmin/oidc-lab-forgejo","fj_ref":"refs/heads/main","fj_wf":"labadmin/oidc-lab-forgejo/.forgejo/workflows/call-web.yml@refs/heads/main","x_plan":null,"authz_at_origin":true}
+
+## GitHub Actions job (run 48905910026, branch oidc-lab-web allowed by rule allow-github-lab-branch)
+[t8-other-branch] token claims: {"aud": "oidc-lab-api", "sub": "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:ref:refs/heads/oidc-lab-web", "environment": null, "ref": "refs/heads/oidc-lab-web", "event_name": "push", "lifetime_s": 300}
+[t8-other-branch] call#1 after_sleep=0s status=200 time_total=0.536944s {"origin":"echo-a","x_plan":null,"x_repo":"<owner>/oidc-lab-gha","x_ref":"refs/heads/oidc-lab-web","x_event":"push","x_wf":"<owner>/oidc-lab-gha/.github/workflows/call.yml@refs/heads/oidc-lab-web","authz_at_origin":true}
+
+## Browser (Playwright Chromium 131, final policy). Full run: browser run log E-04
+alice       status=200 origin=echo-b x-plan at origin=pro authorization at origin=True cookies held=AccessToken-<hash>,OauthExpires-<hash>,OauthHMAC-<hash>,RefreshToken-<hash>,id-token
+bob         status=200 origin=echo-a x-plan at origin=free authorization at origin=True cookies held=AccessToken-<hash>,OauthExpires-<hash>,OauthHMAC-<hash>,RefreshToken-<hash>,id-token
+bob-forged  status=200 origin=echo-a x-plan at origin=free authorization at origin=True cookies held=AccessToken-<hash>,OauthExpires-<hash>,OauthHMAC-<hash>,RefreshToken-<hash>,id-token

@@ -1,0 +1,83 @@
+# First binding of a Datum ALB SecurityPolicy to an outside OIDC issuer (Keycloak 26.8.2 on a GCP VM behind Caddy 2).
+# Lab, 2026-12-12 UTC. Sources: the IdP's Caddy access log (JSON, streamed over the VM serial port) and datumctl status polls.
+# t = 0 is `datumctl apply -f securitypolicy-bind.yaml`. Caddy and workstation clocks differ by ~6.6 s; times are corrected, +-1 s.
+# edge-N = a distinct source address of Datum edge traffic. Internet scanner requests (many) are left out.
+# Caddy logs Authorization as present only; no token, code or secret is in this file.
+
+== Policy status and an unauthenticated probe of https://<tools-host>/ (workstation clock)
+  15:57:52 probe before policy: 200
+  15:57:53 Secret oidc-lab-bind-secret applied
+  15:57:54 SecurityPolicy oidc-lab-bind applied
+  15:57:55 status=[] probe=200
+  15:58:01 status=[Accepted] probe=200
+  15:58:06 status=[Accepted] probe=401
+  15:58:12 status=[Accepted] probe=302 https://<idp-host>/realms/lab/protocol/openid-connect/auth?...
+  16:01:18 end
+
+== Requests from Datum to the IdP, first 30 s after apply
+  t+ 1.2s  edge-1  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 1.2s  edge-2  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 1.3s  edge-3  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 1.3s  edge-4  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 1.6s  edge-5  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 1.6s  edge-1  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 1.6s  edge-6  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 1.7s  edge-3  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 1.7s  edge-7  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 1.7s  edge-2  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 1.8s  edge-4  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 1.8s  edge-8  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 2.3s  edge-5  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 2.4s  edge-7  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 2.5s  edge-6  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+  t+ 2.8s  edge-8  GET  /realms/lab/.well-known/openid-configuration 200  UA=Go-http-client/1.1
+
+== Discovery fetches while the policy existed (per minute, all edge addresses)
+  minute  0:   16
+  minute  1:    0
+  minute  2:  145
+  minute  3:   73
+  minute  4:   15
+  minute  5:    0
+  minute  6:    0
+  minute  7:    8
+  minute  8:    7
+  minute  9:    0
+  minute 10:    0
+  minute 11:    0
+  minute 12:    0
+  minute 13:    8
+  minute 14:   16
+  minute 15:    8
+  total 296 from 9 addresses; bursts, no fixed interval.
+  Minutes 13-15 include the policy and Secret edits below. The discovery client never fetched the JWKS.
+
+== First sign-in (alice); the browser runs on the workstation
+  t+  239s workstation HTTP/2.0 GET  <idp>/realms/lab/protocol/openid-connect/auth     200 1.02s UA=Mozilla/5.0 (X11; Li 
+  t+  240s workstation HTTP/2.0 POST <idp>/realms/lab/login-actions/authenticate       302 0.35s UA=Mozilla/5.0 (X11; Li Content-Type:application/x-www-form-urlencoded
+  t+  241s edge-9      HTTP/1.1 POST <idp>/realms/lab/protocol/openid-connect/token    200 0.25s UA=(none) Authorization:<present> Content-Type:application/x-www-form-urlencoded
+  t+  241s edge-9      HTTP/1.1 GET  <idp>/realms/lab/protocol/openid-connect/certs    200 0.02s UA=Go-browser 
+  t+  241s edge-9      HTTP/2.0 GET  <app>/                                            200 0.00s UA=Mozilla/5.0 (X11; Li 
+  t+  293s workstation HTTP/2.0 GET  <idp>/realms/lab/protocol/openid-connect/certs    200 0.01s UA=curl/7.88.1 
+  browser: GET / 302 -> auth 200 -> POST authenticate 302 -> GET /oauth2/callback 302 -> GET / 200
+  <app> is the backend; it received x-webauth-user=alice
+
+== Client secret in the Datum Secret replaced with a wrong value; sign-in ~60 s later
+  t+  839s workstation HTTP/2.0 GET  <idp>/realms/lab/protocol/openid-connect/auth     200 0.08s UA=Mozilla/5.0 (X11; Li 
+  t+  840s workstation HTTP/2.0 POST <idp>/realms/lab/login-actions/authenticate       302 0.10s UA=Mozilla/5.0 (X11; Li Content-Type:application/x-www-form-urlencoded
+  t+  840s edge-9      HTTP/1.1 POST <idp>/realms/lab/protocol/openid-connect/token    401 0.01s UA=(none) Authorization:<present> Content-Type:application/x-www-form-urlencoded
+  browser: GET / 302 -> auth 200 -> POST authenticate 302 -> GET /oauth2/callback 401, body "OAuth flow failed."
+  The Secret change reached the edge without a policy change.
+
+== Secret restored; redirectURL changed to https://<tools-host>/oauth2/cb-unregistered (not registered in Keycloak)
+  t+  898s workstation HTTP/2.0 GET  <idp>/realms/lab/protocol/openid-connect/auth     400 0.05s UA=Mozilla/5.0 (X11; Li 
+  browser: GET / 302 -> auth?...&redirect_uri=https://<tools-host>/oauth2/cb-unregistered
+  Keycloak page: "We are sorry...  Invalid parameter: redirect_uri". No code issued, no token request.
+
+== Original policy restored; sign-in ~25 s later
+  t+  948s workstation HTTP/2.0 GET  <idp>/realms/lab/protocol/openid-connect/auth     200 0.09s UA=Mozilla/5.0 (X11; Li 
+  t+  949s workstation HTTP/2.0 POST <idp>/realms/lab/login-actions/authenticate       302 0.10s UA=Mozilla/5.0 (X11; Li Content-Type:application/x-www-form-urlencoded
+  t+  949s edge-4      HTTP/1.1 POST <idp>/realms/lab/protocol/openid-connect/token    200 0.03s UA=(none) Authorization:<present> Content-Type:application/x-www-form-urlencoded
+  t+  949s edge-4      HTTP/1.1 GET  <idp>/realms/lab/protocol/openid-connect/certs    200 0.01s UA=Go-browser 
+  t+  950s edge-4      HTTP/2.0 GET  <app>/                                            200 0.00s UA=Mozilla/5.0 (X11; Li 
+  <app> received x-webauth-user=alice. After the policy change the keys were fetched again.

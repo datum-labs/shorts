@@ -1,0 +1,48 @@
+# Authorization rules with more than one claim, and what a sub-only rule lets through. Lab, 2026-12-14 18:10-18:11 UTC.
+# Tokens: self-minted RS256 JWTs (scripts/tools/mintjwt.py) checked with localJWKS. Issuer
+# https://ci-sim.oidc-lab.invalid, aud deploy-hook. Claims copy the shape of GitHub Actions tokens (sub, ref,
+# event_name, job_workflow_ref; real values in 03-github-run.txt). Repository "o@1/r@2" stands for <owner>@<owner-id>/<repo>@<repo-id>.
+# Backend: https://www.example.com (200 = the rule allowed it). Polls from a workstation every ~5 s; the first poll
+# after each apply can still show the previous policy (edge propagation 6-12 s). Manifest: manifests/securitypolicy-deploy-hardened.yaml.
+#
+# Token                  sub ends with          ref                   event_name           job_workflow_ref                 What a real job like this is
+# e1-env-main            :environment:pro       refs/heads/main       push                 deploy.yml@refs/heads/main       deploy job on main, environment pro
+# e2-env-pr              :environment:pro       refs/pull/7/merge     pull_request         deploy.yml@refs/pull/7/merge     PR job that adds `environment: pro` (sub then has no :pull_request)
+# e3-env-branch          :environment:pro       refs/heads/feature    push                 deploy.yml@refs/heads/feature    feature-branch job that adds `environment: pro`
+# m1-deploy-push         :ref:refs/heads/main   refs/heads/main       push                 deploy.yml@refs/heads/main       deploy workflow, push to main
+# m2-prt-other-wf        :ref:refs/heads/main   refs/heads/main       pull_request_target  triage.yml@refs/heads/main       another workflow on pull_request_target (runs with the base branch ref)
+# m3-prt-deploy-wf       :ref:refs/heads/main   refs/heads/main       pull_request_target  deploy.yml@refs/heads/main       the deploy workflow itself on pull_request_target
+# m4-sub-only            :ref:refs/heads/main   refs/heads/main       (absent)             (absent)                         token with only sub and ref
+
+== A. Two rules, each with several claims (all claims in a rule must match)
+   env-pro-from-main:        sub = ...:environment:pro   AND ref = refs/heads/main
+   deploy-workflow-on-main:  sub = ...:ref:refs/heads/main AND job_workflow_ref = o/r/.github/workflows/deploy.yml@refs/heads/main
+                             AND event_name in [push, workflow_dispatch]
+   18:10:20 [Accepted] none=401 e1-env-main=200 e2-env-pr=403 e3-env-branch=200 m1-deploy-push=200 m2-prt-other-wf=403 m3-prt-deploy-wf=403 m4-sub-only=200
+   18:10:26 [Accepted] none=401 e1-env-main=200 e2-env-pr=403 e3-env-branch=403 m1-deploy-push=200 m2-prt-other-wf=403 m3-prt-deploy-wf=403 m4-sub-only=403
+   18:10:32 [Accepted] none=401 e1-env-main=200 e2-env-pr=403 e3-env-branch=403 m1-deploy-push=200 m2-prt-other-wf=403 m3-prt-deploy-wf=403 m4-sub-only=403
+   18:10:38 [Accepted] none=401 e1-env-main=200 e2-env-pr=403 e3-env-branch=403 m1-deploy-push=200 m2-prt-other-wf=403 m3-prt-deploy-wf=403 m4-sub-only=403
+   18:10:44 [Accepted] none=401 e1-env-main=200 e2-env-pr=403 e3-env-branch=403 m1-deploy-push=200 m2-prt-other-wf=403 m3-prt-deploy-wf=403 m4-sub-only=403
+   Settled (from 18:10:26): e1 200, m1 200; e2 e3 m2 m3 m4 403 (RBAC: access denied). No token: 401.
+
+== B. One rule on sub only, as in securitypolicy-deploy.yaml and securitypolicy-ci.yaml
+   sub-only: sub in [...:ref:refs/heads/main, ...:environment:pro]
+   18:10:55 e1-env-main=200 e2-env-pr=403 e3-env-branch=403 m1-deploy-push=200 m2-prt-other-wf=403 m3-prt-deploy-wf=403
+   18:11:00 e1-env-main=200 e2-env-pr=403 e3-env-branch=403 m1-deploy-push=200 m2-prt-other-wf=403 m3-prt-deploy-wf=403
+   18:11:05 e1-env-main=200 e2-env-pr=200 e3-env-branch=200 m1-deploy-push=200 m2-prt-other-wf=200 m3-prt-deploy-wf=200
+   18:11:11 e1-env-main=200 e2-env-pr=200 e3-env-branch=200 m1-deploy-push=200 m2-prt-other-wf=200 m3-prt-deploy-wf=200
+   18:11:16 e1-env-main=200 e2-env-pr=200 e3-env-branch=200 m1-deploy-push=200 m2-prt-other-wf=200 m3-prt-deploy-wf=200
+   18:11:22 e1-env-main=200 e2-env-pr=200 e3-env-branch=200 m1-deploy-push=200 m2-prt-other-wf=200 m3-prt-deploy-wf=200
+   Settled (from 18:11:05): every token above 200, including the PR job, the feature-branch job and both pull_request_target jobs.
+
+== C. Plain HTTP (same hostname, policy A, 2026-12-14)
+   http://<host>/  no token                 401
+   http://<host>/  m1-deploy-push token     200   (the bearer token crossed the network unencrypted)
+
+== Reading
+- Several claims in one rule are ANDed on the Datum ALB, as Envoy Gateway documents.
+- A sub-only rule cannot tell a deploy on main from a PR or branch job that declares the environment, or from a
+  pull_request_target job, because GitHub writes those subs without the branch (GitHub OIDC reference).
+- Pin ref for environment subs, and job_workflow_ref + event_name for branch subs. Also restrict the environment's
+  deployment branches in GitHub and protect main.
+- The ALB answers plain HTTP. Call it with https:// only.

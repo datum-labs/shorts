@@ -1,0 +1,51 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+# securitypolicy-deploy.yaml with tighter rules. sub alone also matches a pull_request_target job on main, and an
+# environment sub has no branch. Rule 1 pins the deploy workflow and the trigger; rule 2 pins the branch for
+# environment `pro`. Both rules measured in data/20 (A).
+metadata:
+  name: oidc-lab-deploy
+  namespace: default
+spec:
+  targetRefs:
+  - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: oidc-lab-deploy}
+  jwt:
+    providers:
+    - name: github
+      issuer: https://token.actions.githubusercontent.com
+      audiences: [deploy-hook]
+      remoteJWKS:
+        uri: https://token.actions.githubusercontent.com/.well-known/jwks
+      claimToHeaders:
+      - {claim: repository, header: x-repo}
+      - {claim: ref, header: x-ref}
+      - {claim: sha, header: x-sha}
+      - {claim: actor, header: x-actor}
+  authorization:
+    defaultAction: Deny
+    rules:
+    # Rule 1: the deploy workflow on main. All claims in a rule must match.
+    - name: deploy-workflow-on-main
+      action: Allow
+      principal:
+        jwt:
+          provider: github
+          claims:
+          - name: sub
+            values: ["repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:ref:refs/heads/main"]
+          - name: job_workflow_ref          # only this workflow file, from main
+            values: ["<owner>/oidc-lab-gha/.github/workflows/deploy.yml@refs/heads/main"]
+          - name: event_name                # not pull_request_target, workflow_run, etc.
+            values: ["push", "workflow_dispatch"]
+    # Rule 2: only if the deploy job declares `environment: pro`. That sub has no branch, so pin it separately.
+    # Also restrict the environment's deployment branches to main in GitHub. Delete this rule if you do not use environments.
+    - name: env-pro-from-main
+      action: Allow
+      principal:
+        jwt:
+          provider: github
+          claims:
+          - name: sub
+            values: ["repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:environment:pro"]
+          - name: ref
+            values: ["refs/heads/main"]

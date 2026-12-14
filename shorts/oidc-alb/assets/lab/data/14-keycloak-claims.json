@@ -1,0 +1,52 @@
+{
+ "captured": "2026-12-12T03:43:55.575287Z",
+ "note": "Keycloak password grant for alice; claims only, no token or signature saved",
+ "id_token": {
+  "exp": 1797047340,
+  "iat": 1797047040,
+  "jti": "8c32157a-8eee-d020-75f4-5c954df0f512",
+  "iss": "https://<idp-host>/realms/lab",
+  "aud": "oidc-lab-alb",
+  "sub": "b76e078f-4be6-47c0-9d64-1a92d4eb5de3",
+  "typ": "ID",
+  "azp": "oidc-lab-alb",
+  "sid": "J1KOBSPYm5_H_skO1_lJBGPX",
+  "at_hash": "H7_fYFriDJPFsPf6eXwuuw",
+  "acr": "1",
+  "email_verified": true,
+  "name": "Alice Lab",
+  "groups": [
+   "staff"
+  ],
+  "preferred_username": "alice",
+  "given_name": "Alice",
+  "plan": "pro",
+  "family_name": "Lab",
+  "email": "alice@oidc-lab.invalid"
+ },
+ "access_token": {
+  "exp": 1797047340,
+  "iat": 1797047040,
+  "jti": "onrtro:bf716946-fd44-dd82-35a8-0221c10febbe",
+  "iss": "https://<idp-host>/realms/lab",
+  "aud": "oidc-lab-api",
+  "sub": "b76e078f-4be6-47c0-9d64-1a92d4eb5de3",
+  "typ": "Bearer",
+  "azp": "oidc-lab-alb",
+  "sid": "J1KOBSPYm5_H_skO1_lJBGPX",
+  "acr": "1",
+  "scope": "openid email profile",
+  "email_verified": true,
+  "name": "Alice Lab",
+  "groups": [
+   "staff"
+  ],
+  "preferred_username": "alice",
+  "given_name": "Alice",
+  "plan": "pro",
+  "family_name": "Lab",
+  "email": "alice@oidc-lab.invalid"
+ },
+ "expires_in": 300,
+ "refresh_expires_in": 1800
+}

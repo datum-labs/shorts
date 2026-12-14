@@ -1,0 +1,44 @@
+apiVersion: networking.datumapis.com/v1alpha
+kind: HTTPProxy
+metadata:
+  name: oidc-lab-web
+  namespace: default
+  annotations:
+    networking.datumapis.com/display-name: oidc-lab-web
+spec:
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+      headers:
+      - name: x-fj-event
+        value: workflow_dispatch
+        type: Exact
+    backends:
+    - networkService:
+        name: oidc-lab-echo-b
+        port: http
+      weight: 1
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+      headers:
+      - name: x-plan
+        value: pro
+        type: Exact
+    backends:
+    - networkService:
+        name: oidc-lab-echo-b
+        port: http
+      weight: 1
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backends:
+    - networkService:
+        name: oidc-lab-echo-a
+        port: http
+      weight: 1

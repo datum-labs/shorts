@@ -1,0 +1,57 @@
+apiVersion: compute.datumapis.com/v1alpha
+kind: Workload
+metadata:
+  finalizers:
+  - compute.datumapis.com/workload-controller
+  name: oidc-lab-grafana
+  namespace: default
+spec:
+  placements:
+  - locations:
+    - name: us-east-1
+    name: default
+    scaleSettings:
+      instanceManagementPolicy: OrderedReady
+      minReplicas: 1
+  template:
+    metadata: {}
+    spec:
+      networkInterfaces:
+      - ipFamilies:
+        - IPv6
+        name: eth0
+        network:
+          name: oidc-lab-net
+        reclaimPolicy: Delete
+      runtime:
+        class: general-purpose
+        resources:
+          instanceType: datumcloud-d1-standard-2
+        sandbox:
+          containers:
+          - env:
+            - name: GF_AUTH_PROXY_ENABLED
+              value: "true"
+            - name: GF_AUTH_PROXY_HEADER_NAME
+              value: X-WEBAUTH-USER
+            - name: GF_AUTH_PROXY_HEADER_PROPERTY
+              value: username
+            - name: GF_AUTH_PROXY_AUTO_SIGN_UP
+              value: "true"
+            - name: GF_AUTH_PROXY_HEADERS
+              value: Email:X-WEBAUTH-EMAIL Name:X-WEBAUTH-NAME
+            - name: GF_AUTH_DISABLE_LOGIN_FORM
+              value: "true"
+            - name: GF_USERS_ALLOW_SIGN_UP
+              value: "false"
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: <set-your-own>
+            - name: GF_LOG_LEVEL
+              value: info
+            image: docker.io/grafana/grafana:12.0.2
+            name: app
+            ports:
+            - name: http
+              port: 3000
+              protocol: TCP
+
