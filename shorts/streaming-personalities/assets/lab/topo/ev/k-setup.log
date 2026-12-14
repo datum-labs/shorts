@@ -1,0 +1,2 @@
+{"metro":"dfw","result":{"meta_local3":[{"p":0,"leader":1,"replicas":[1,2,3],"isr":[1,2,3]}],"meta_lop3":[{"p":0,"leader":1,"replicas":[1,2,4],"isr":[1,2,4]}]}}
+

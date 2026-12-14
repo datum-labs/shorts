@@ -1,0 +1,2 @@
+{"metro":"sjc","result":{"parts":[{"p":0,"leader":"sjc","isr":["sjc","dfw","iad"]},{"p":1,"leader":"dfw","isr":["dfw","iad","sjc"]},{"p":2,"leader":"iad","isr":["iad","sjc","dfw"]},{"p":3,"leader":"iad","isr":["iad","sjc","dfw"]},{"p":4,"leader":"sjc","isr":["sjc","dfw","iad"]},{"p":5,"leader":"dfw","isr":["dfw","iad","sjc"]}],"rack_null":{"n":40,"p50":93.44,"p90":96.45,"p99":149.06,"max":149.06},"rack_sjc":{"n":40,"p50":240.45,"p90":244.52,"p99":273.15,"max":273.15}}}
+

@@ -1,0 +1,2 @@
+curl: (28) Operation too slow. Less than 1 bytes/sec transferred the last 8 seconds
+curl: (28) Operation timed out after 76001 milliseconds with 17100 bytes received

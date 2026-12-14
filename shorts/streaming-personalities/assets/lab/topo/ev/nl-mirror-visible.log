@@ -1,0 +1,4 @@
+{"metro":"iad","result":{"mirrorVisibleMs":{"n":500,"p50":19,"p90":20,"p99":89,"max":96}}}
+
+{"metro":"sjc","result":{"mirrorVisibleMs":{"n":500,"p50":23,"p90":23,"p99":92,"max":100}}}
+

@@ -1,0 +1,2 @@
+{"metro":"dfw","result":{"seqAck":{"n":300,"p50":0.74,"p90":0.94,"p99":74.25,"max":74.69},"pipelinedPerSec":21118,"info_LQ":{"msgs":600,"last":600,"leader":"nl-dfw0","replicas":["nl-dfw0*","nl-dfw1","nl-dfw2"]},"info_LQ_IAD":{"msgs":401,"last":401,"leader":"nl-iad0","replicas":["nl-iad0*","nl-iad1","nl-iad2"],"mirrorLag":0},"info_LQ_SJC":{"msgs":600,"last":600,"leader":"nl-sjc1","replicas":["nl-sjc1*"],"mirrorLag":0}}}
+

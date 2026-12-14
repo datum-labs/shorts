@@ -1,0 +1,6 @@
+{"metro":"dfw","result":{"dfw/nats":0.66,"dfw/nsq":0.53,"dfw/cli":0.53,"dfw/kafka":0.55,"dfw/s2":0.57,"iad/nats":39.45,"iad/nsq":39.42,"iad/cli":39.6,"iad/kafka":39.66,"iad/s2":39.66,"sjc/nats":43.95,"sjc/nsq":43.98,"sjc/cli":44.25,"sjc/kafka":44.3,"sjc/s2":44.26}}
+
+{"metro":"iad","result":{"dfw/nats":39.35,"dfw/nsq":39.22,"dfw/cli":39.18,"dfw/kafka":39.3,"dfw/s2":39.59,"iad/nats":0.44,"iad/nsq":0.34,"iad/cli":0.3,"iad/kafka":0.34,"iad/s2":0.37,"sjc/nats":63.02,"sjc/nsq":63.23,"sjc/cli":63.2,"sjc/kafka":63.28,"sjc/s2":63.36}}
+
+{"metro":"sjc","result":{"dfw/nats":44.57,"dfw/nsq":44.08,"dfw/cli":44.05,"dfw/kafka":43.96,"dfw/s2":46.79,"iad/nats":63.26,"iad/nsq":63.24,"iad/cli":63.31,"iad/kafka":63.23,"iad/s2":63.14,"sjc/nats":0.47,"sjc/nsq":0.47,"sjc/cli":0.38,"sjc/kafka":0.51,"sjc/s2":0.52}}
+

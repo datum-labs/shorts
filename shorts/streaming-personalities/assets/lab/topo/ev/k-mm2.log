@@ -1,0 +1,6 @@
+{"metro":"iad","result":{"grp_billing":["dfw.orders1=-1"],"topics":["mm2-offsets.dfw.internal","heartbeats","mm2-status.dfw.internal","dfw.checkpoints.internal","mm2-configs.dfw.internal","dfw.orders1","dfw.heartbeats"]}}
+
+{"off_dfw.orders1":"0:500"}
+{"metro":"iad","result":{"grp_billing":["dfw.orders1=-1"],"topics":["mm2-offsets.dfw.internal","heartbeats","mm2-status.dfw.internal","dfw.checkpoints.internal","mm2-configs.dfw.internal","dfw.orders1","dfw.heartbeats"]}}
+
+["dfw.orders1=-1"]

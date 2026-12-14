@@ -1,0 +1,2 @@
+{"metro":"dfw","result":{"dns_us-central-1":["2607:ed40:10c:1000::3"],"dns_us-east-1":["2607:ed40:10d:1000::5"],"dns_us-west-1":["2607:ed40:10f:1000::2"],"brokers":["us-central-1.<nlb-label>.datumproxy.net:443","us-east-1.<nlb-label>.datumproxy.net:443","us-west-1.<nlb-label>.datumproxy.net:443"],"perPartitionAcksAllMs":[197.9,164.4,112.5,112,111,107.8]}}
+

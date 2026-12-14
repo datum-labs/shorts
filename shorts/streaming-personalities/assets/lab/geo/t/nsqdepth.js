@@ -1,0 +1,2 @@
+const h=L.H[A.m].nsq;if(A.pub){const b=[...Array(A.pub)].map((_,i)=>'m'+i).join('\n');await fetch(`http://${h}:4151/mpub?topic=${A.topic}`,{method:'POST',body:b});await fetch(`http://${h}:4151/channel/create?topic=${A.topic}&channel=work`,{method:'POST'})}
+try{const s=await (await fetch(`http://${h}:4151/stats?format=json&topic=${A.topic}`)).json();const t=(s.topics||[])[0];return t?{depth:t.depth,chan:t.channels.map(c=>c.channel_name+':'+c.depth)}:'topic absent'}catch(e){return String(e)}

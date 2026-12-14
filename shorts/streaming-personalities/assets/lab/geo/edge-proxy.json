@@ -1,0 +1,4 @@
+{"apiVersion":"networking.datumapis.com/v1alpha","kind":"HTTPProxy","metadata":{"name":"g-edge"},"spec":{"rules":[
+{"name":"nsq","matches":[{"path":{"type":"Exact","value":"/info"}},{"path":{"type":"Exact","value":"/pub"}},{"path":{"type":"Exact","value":"/mpub"}}],"backends":[{"networkService":{"name":"g-edge","port":"nsq"}}]},
+{"name":"mon","matches":[{"path":{"type":"Exact","value":"/varz"}}],"backends":[{"networkService":{"name":"g-edge","port":"mon"}}]},
+{"name":"ws","matches":[{"path":{"type":"PathPrefix","value":"/"}}],"backends":[{"networkService":{"name":"g-edge","port":"ws"}}]}]}}

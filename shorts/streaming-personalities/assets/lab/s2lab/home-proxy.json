@@ -1,0 +1,104 @@
+{
+  "apiVersion": "networking.datumapis.com/v1alpha",
+  "kind": "HTTPProxy",
+  "metadata": {
+    "name": "g-s2home"
+  },
+  "spec": {
+    "rules": [
+      {
+        "name": "dfw",
+        "matches": [
+          {
+            "path": {
+              "type": "PathPrefix",
+              "value": "/v1/"
+            },
+            "headers": [
+              {
+                "name": "s2-basin",
+                "type": "RegularExpression",
+                "value": "^dfw-.*"
+              },
+              {
+                "name": "x-lab-token",
+                "type": "Exact",
+                "value": "‹redacted›"
+              }
+            ]
+          }
+        ],
+        "backends": [
+          {
+            "networkService": {
+              "name": "g-s2home-dfw",
+              "port": "lite"
+            }
+          }
+        ]
+      },
+      {
+        "name": "iad",
+        "matches": [
+          {
+            "path": {
+              "type": "PathPrefix",
+              "value": "/v1/"
+            },
+            "headers": [
+              {
+                "name": "s2-basin",
+                "type": "RegularExpression",
+                "value": "^iad-.*"
+              },
+              {
+                "name": "x-lab-token",
+                "type": "Exact",
+                "value": "‹redacted›"
+              }
+            ]
+          }
+        ],
+        "backends": [
+          {
+            "networkService": {
+              "name": "g-s2home-iad",
+              "port": "lite"
+            }
+          }
+        ]
+      },
+      {
+        "name": "sjc",
+        "matches": [
+          {
+            "path": {
+              "type": "PathPrefix",
+              "value": "/v1/"
+            },
+            "headers": [
+              {
+                "name": "s2-basin",
+                "type": "RegularExpression",
+                "value": "^sjc-.*"
+              },
+              {
+                "name": "x-lab-token",
+                "type": "Exact",
+                "value": "‹redacted›"
+              }
+            ]
+          }
+        ],
+        "backends": [
+          {
+            "networkService": {
+              "name": "g-s2home-sjc",
+              "port": "lite"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

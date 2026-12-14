@@ -1,0 +1,2 @@
+{"metro":"dfw","result":{"parts":[{"p":0,"leader":"sjc","isr":["sjc","dfw","iad"]},{"p":1,"leader":"dfw","isr":["dfw","iad","sjc"]},{"p":2,"leader":"iad","isr":["iad","sjc","dfw"]},{"p":3,"leader":"iad","isr":["iad","sjc","dfw"]},{"p":4,"leader":"sjc","isr":["sjc","dfw","iad"]},{"p":5,"leader":"dfw","isr":["dfw","iad","sjc"]}]}}
+

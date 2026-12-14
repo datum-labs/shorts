@@ -1,0 +1,10 @@
+# local, two s2 lite 0.50.0 on the same bucket + --path (rclone 1.76.0 serve s3)
+A append: seq 0 [200]
+B started; up after 1976ms; B read: from-A-1 [200]
+A append after B started: {"code":"storage","message":"database: Closed error: detected newer DB client"} [500]
+A read after B started: same 500
+B append: seq 1 [200]; A process still alive; A append/read again: 500
+A log: slatedb l0_manifest_writer error=Fenced
+# restart A while B owns
+B /health after A restarted: 503 ; B list basins: 500 ; B append: 500 detected newer DB client
+A append (restarted): seq 4 [200]; A read: seq 0..4 linear, no interleaving

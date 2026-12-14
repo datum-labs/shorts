@@ -1,0 +1,4 @@
+{"wsConnectMs":104,"server":"leaf-g-edge-e-us-west-1-0","requests":{"sjc":30},"rttP50":18}
+{"metro":"dfw","result":{"got":0}}
+{"metro":"iad","result":{"got":0}}
+{"metro":"sjc","result":{"got":30}}
