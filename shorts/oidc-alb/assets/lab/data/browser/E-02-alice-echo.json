@@ -1,0 +1,52 @@
+{
+  "path": "/",
+  "headers": {
+    "host": "<web-host>",
+    "cache-control": "max-age=0",
+    "upgrade-insecure-requests": "1",
+    "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.33 Safari/537.36",
+    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "sec-fetch-user": "?1",
+    "sec-fetch-dest": "document",
+    "sec-ch-ua": "\"HeadlessChrome\";v=\"131\", \"Chromium\";v=\"131\", \"Not_A Brand\";v=\"24\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": "\"Linux\"",
+    "accept-encoding": "gzip, deflate, br, zstd",
+    "priority": "u=0, i",
+    "x-forwarded-for": "<client-ip>",
+    "x-forwarded-proto": "https",
+    "x-envoy-external-address": "<client-ip>",
+    "x-request-id": "193ba3a7-9eff-4303-b51d-c41d697368d7",
+    "authorization": "<redacted len=1146>",
+    "cookie": "<redacted len=2301>",
+    "x-plan": "pro",
+    "x-user": "5c3ee018-8964-4448-8a15-e0915acc2376"
+  },
+  "method": "GET",
+  "url": "/",
+  "body": "",
+  "cookies": {
+    "AccessToken-<hash>": "<redacted len=1139>",
+    "id-token": "<redacted len=1130>"
+  },
+  "fresh": false,
+  "hostname": "<web-host>",
+  "ip": "<client-ip>",
+  "ips": [
+    "<client-ip>"
+  ],
+  "protocol": "https",
+  "httpVersion": "1.1",
+  "query": {},
+  "signedCookies": {},
+  "subdomains": [
+    "<web-host-label>"
+  ],
+  "xhr": false,
+  "os": {
+    "hostname": "oidc-lab-echo-b-default-us-east-1-0"
+  },
+  "connection": {}
+}

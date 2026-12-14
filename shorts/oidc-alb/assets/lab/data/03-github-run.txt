@@ -1,0 +1,25 @@
+# GitHub Actions jobs -> Datum ALB (policy lab/manifests/securitypolicy-ci.yaml). One clean call per case.
+# Runs 2026-12-11 (48872168285) and 2026-12-12 (48904241996, 48904558284, 48904616342, 48904678430). Calls that hit the 503/UF issue (90-known-issue-503-uf.txt) are left out.
+# control = a separate ALB on origin A with no policy and no token.
+
+run48904241996  [t1-default-audience] token claims: {"aud": "https://github.com/<owner>", "sub": "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:ref:refs/heads/main", "environment": null, "ref": "refs/heads/main", "event_name": "workflow_dispatch", "lifetime_s": 300}
+run48904241996  [t1-default-audience] call#1 after_sleep=0s status=403 time_total=0.127819s "body":"Audiences in Jwt are not allowed" hdr:www-authenticate: ***"https://<alb-host>/", error="invalid_token"|content-type: text/plain|
+run48904241996  [t1-default-audience] control(no-policy ALB, no token) #1 status=200 0.254059
+run48872168285  [t2-main-allowed] call#1 after_sleep=0s status=200 time_total=0.474092s {"origin":"echo-a","x_plan":null,"x_repo":"<owner>/oidc-lab-gha","x_ref":"refs/heads/main","x_event":"workflow_dispatch","x_wf":"<owner>/oidc-lab-gha/.github/workflows/call.yml@refs/heads/main","authz_at_origin":true}
+run48872168285  [t2-main-allowed] control(no-policy ALB, no token) #1 status=200 0.265787
+run48872168285  [t2-main-allowed] token claims: {"aud": "oidc-lab-api", "sub": "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:ref:refs/heads/main", "environment": null, "ref": "refs/heads/main", "event_name": "workflow_dispatch", "lifetime_s": 300}
+run48904558284  [t3-env-pro] token claims: {"aud": "oidc-lab-api", "sub": "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:environment:pro", "environment": "pro", "ref": "refs/heads/main", "event_name": "workflow_dispatch", "lifetime_s": 300}
+run48904558284  [t3-env-pro] call#1 after_sleep=0s status=200 time_total=0.510781s {"origin":"echo-b","x_plan":"pro","x_repo":"<owner>/oidc-lab-gha","x_ref":"refs/heads/main","x_event":"workflow_dispatch","x_wf":"<owner>/oidc-lab-gha/.github/workflows/call.yml@refs/heads/main","authz_at_origin":true}
+run48904558284  [t3-env-pro] control(no-policy ALB, no token) #1 status=200 0.219090
+run48872168285  [t4-env-free] call#1 after_sleep=0s status=200 time_total=0.401040s {"origin":"echo-a","x_plan":"free","x_repo":"<owner>/oidc-lab-gha","x_ref":"refs/heads/main","x_event":"workflow_dispatch","x_wf":"<owner>/oidc-lab-gha/.github/workflows/call.yml@refs/heads/main","authz_at_origin":true}
+run48872168285  [t4-env-free] token claims: {"aud": "oidc-lab-api", "sub": "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:environment:free", "environment": "free", "ref": "refs/heads/main", "event_name": "workflow_dispatch", "lifetime_s": 300}
+# t5 sends: -H 'x-plan: pro' -H 'x-repo: evil/evil' with a valid main-branch token
+run48904558284  [t5-forged-headers] token claims: {"aud": "oidc-lab-api", "sub": "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:ref:refs/heads/main", "environment": null, "ref": "refs/heads/main", "event_name": "workflow_dispatch", "lifetime_s": 300}
+run48904558284  [t5-forged-headers] call#1 after_sleep=0s status=200 time_total=0.446322s {"origin":"echo-a","x_plan":null,"x_repo":"<owner>/oidc-lab-gha","x_ref":"refs/heads/main","x_event":"workflow_dispatch","x_wf":"<owner>/oidc-lab-gha/.github/workflows/call.yml@refs/heads/main","authz_at_origin":true}
+run48904558284  [t5-forged-headers] control(no-policy ALB, no token) #1 status=200 0.249208
+run48904616342  [t8-other-branch] token claims: {"aud": "oidc-lab-api", "sub": "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:ref:refs/heads/oidc-lab-test", "environment": null, "ref": "refs/heads/oidc-lab-test", "event_name": "push", "lifetime_s": 300}
+run48904616342  [t8-other-branch] call#1 after_sleep=0s status=403 time_total=0.372261s "body":"RBAC: access denied" hdr:content-type: text/plain|
+run48904616342  [t8-other-branch] control(no-policy ALB, no token) #1 status=200 0.232703
+run48904678430  [t9-pull-request] token claims: {"aud": "oidc-lab-api", "sub": "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:pull_request", "environment": null, "ref": "refs/pull/2/merge", "event_name": "pull_request", "lifetime_s": 300}
+run48904678430  [t9-pull-request] call#1 after_sleep=0s status=403 time_total=0.425964s "body":"RBAC: access denied" hdr:content-type: text/plain|
+run48904678430  [t9-pull-request] control(no-policy ALB, no token) #1 status=200 0.233495

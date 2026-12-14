@@ -1,0 +1,4 @@
+# 2026-12-12T05:15:40.126267Z Keycloak 26.8.2 (podman, start-dev). User alice in group staff.
+# Two group-membership mappers on one client; ID token claims:
+groups_full_false (full.path "false"): ["staff"]
+groups_full_true  (full.path "true"):  ["/staff"]

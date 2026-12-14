@@ -1,0 +1,96 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: oidc-lab-web-oidc
+  namespace: default
+  annotations:
+    oidc-lab/rev: "4-combined-gha"
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: oidc-lab-web
+  oidc:
+    provider:
+      issuer: https://<idp-host>/realms/lab
+    clientID: oidc-lab-alb
+    clientSecret:
+      name: oidc-lab-web-secret
+    redirectURL: https://<web-host>/oauth2/callback
+    logoutPath: /logout
+    scopes:
+    - openid
+    - email
+    - profile
+    forwardAccessToken: true
+    passThroughAuthHeader: true
+    cookieNames:
+      idToken: id-token
+  jwt:
+    providers:
+    - name: kc
+      issuer: https://<idp-host>/realms/lab
+      audiences:
+      - oidc-lab-alb
+      remoteJWKS:
+        uri: https://<idp-host>/realms/lab/protocol/openid-connect/certs
+      extractFrom:
+        cookies:
+        - id-token
+      recomputeRoute: true
+      claimToHeaders:
+      - claim: plan
+        header: x-plan
+      - claim: sub
+        header: x-user
+    - name: gha
+      issuer: https://token.actions.githubusercontent.com
+      audiences: [oidc-lab-api]
+      remoteJWKS:
+        uri: https://token.actions.githubusercontent.com/.well-known/jwks
+      recomputeRoute: true
+      claimToHeaders:
+      - {claim: environment, header: x-plan}
+      - {claim: repository, header: x-repo}
+      - {claim: ref, header: x-ref}
+      - {claim: event_name, header: x-event}
+      - {claim: job_workflow_ref, header: x-wf}
+    - name: fj
+      issuer: https://<forgejo-host>/api/actions
+      audiences: [oidc-lab-api]
+      localJWKS:
+        type: Inline
+        inline: '{"keys":[{"kty":"RSA","alg":"RS256","kid":"<kid>","n":"<modulus>","e":"AQAB"}]}'
+      recomputeRoute: true
+      claimToHeaders:
+      - {claim: event_name, header: x-fj-event}
+      - {claim: repository, header: x-fj-repo}
+      - {claim: ref, header: x-fj-ref}
+      - {claim: workflow_ref, header: x-fj-wf}
+  authorization:
+    defaultAction: Deny
+    rules:
+    - name: allow-lab-users
+      action: Allow
+      principal:
+        jwt:
+          provider: kc
+          claims:
+          - name: plan
+            values: ["pro", "free"]
+    - name: allow-forgejo-main
+      action: Allow
+      principal:
+        jwt:
+          provider: fj
+          claims:
+          - name: sub
+            values: ["repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main"]
+    - name: allow-github-lab-branch
+      action: Allow
+      principal:
+        jwt:
+          provider: gha
+          claims:
+          - name: sub
+            values: ["repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:ref:refs/heads/oidc-lab-web"]

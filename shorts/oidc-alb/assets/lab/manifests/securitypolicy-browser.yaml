@@ -1,0 +1,44 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: oidc-lab-web-oidc
+  namespace: default
+  annotations:
+    oidc-lab/rev: "2"
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: oidc-lab-web
+  oidc:
+    provider:
+      issuer: https://<idp-host>/realms/lab
+    clientID: oidc-lab-alb
+    clientSecret:
+      name: oidc-lab-web-secret
+    redirectURL: https://<web-host>/oauth2/callback
+    logoutPath: /logout
+    scopes:
+    - openid
+    - email
+    - profile
+    forwardAccessToken: true
+    cookieNames:
+      idToken: id-token
+  jwt:
+    providers:
+    - name: kc
+      issuer: https://<idp-host>/realms/lab
+      audiences:
+      - oidc-lab-alb
+      remoteJWKS:
+        uri: https://<idp-host>/realms/lab/protocol/openid-connect/certs
+      extractFrom:
+        cookies:
+        - id-token
+      recomputeRoute: true
+      claimToHeaders:
+      - claim: plan
+        header: x-plan
+      - claim: sub
+        header: x-user

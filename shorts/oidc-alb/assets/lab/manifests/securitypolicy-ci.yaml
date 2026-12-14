@@ -1,0 +1,62 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: oidc-lab-gha
+  namespace: default
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: oidc-lab-gw
+  jwt:
+    providers:
+    - name: gha
+      issuer: https://token.actions.githubusercontent.com
+      audiences: [oidc-lab-api]
+      remoteJWKS:
+        uri: https://token.actions.githubusercontent.com/.well-known/jwks
+      recomputeRoute: true
+      claimToHeaders:
+      - {claim: environment, header: x-plan}
+      - {claim: repository, header: x-repo}
+      - {claim: ref, header: x-ref}
+      - {claim: event_name, header: x-event}
+      - {claim: job_workflow_ref, header: x-wf}
+    - name: fj
+      issuer: https://<forgejo-host>/api/actions
+      audiences: [oidc-lab-api]
+      localJWKS:
+        type: Inline
+        inline: '{"keys":[{"kty":"RSA","alg":"RS256","kid":"<kid>","n":"<modulus>","e":"AQAB"}]}'  # paste the issuer's /.well-known/keys output
+      recomputeRoute: true
+      claimToHeaders:
+      - {claim: event_name, header: x-fj-event}
+      - {claim: repository, header: x-fj-repo}
+      - {claim: ref, header: x-fj-ref}
+      - {claim: workflow_ref, header: x-fj-wf}
+  authorization:
+    defaultAction: Deny
+    rules:
+    # Lab rule, not safe to copy: an :environment: sub does not contain the branch, so a pull request or
+    # branch job that declares `environment: pro` also matches. Add {name: ref, values: [refs/heads/main]}
+    # in a separate rule for the environment subs, and restrict the environment's deployment branches (data/20).
+    - name: allow-main-and-envs
+      action: Allow
+      principal:
+        jwt:
+          provider: gha
+          claims:
+          - name: sub
+            values:
+            - "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:ref:refs/heads/main"
+            - "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:environment:pro"
+            - "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:environment:free"
+    - name: allow-forgejo-main
+      action: Allow
+      principal:
+        jwt:
+          provider: fj
+          claims:
+          - name: sub
+            values:
+            - "repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main"

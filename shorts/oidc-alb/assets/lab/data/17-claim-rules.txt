@@ -1,0 +1,18 @@
+# Authorization rule matching. Lab, 2026-12-11 17:51-18:05 UTC.
+# Tokens: self-minted RS256 JWTs (scripts/tools/mintjwt.py) checked with localJWKS, sub "tester". One token per test:
+#   groups-array (groups is an array containing "staff"), flag-bool (beta: true, a JSON boolean),
+#   nested (org: {"tier": "gold"}), valid (no extra claims)
+# Each rule replaced the previous one; curl from a workstation every ~5 s after apply. Edge propagation took 1-12 s,
+# so the first poll after an apply can still show the previous rule. "Final" = status after propagation.
+# Raw polls: lab evidence B3-F4*-polls.txt (hostnames and client IP not reproduced here).
+
+experiment  rule  [token] (principal.jwt.claims)                         polls 403/200  final
+F4a         groups  values ["staff"]                (no valueType) [groups-array]  2 / 1   403   (the 200 was the previous rule; F4b's header records F4a's final state as 403)
+F4b         groups  valueType StringArray  ["staff"]  [groups-array]     2 / 1   200   (settled t+11.4 s)
+F4c         beta    values ["true"]                 (boolean claim) [flag-bool]    85 / 0   403
+F4d         org.tier values ["gold"]                (dotted path) [nested]          2 / 1   200   (settled t+11.9 s)
+F4e1        sub     values ["*"]                    (wildcard) [valid]             61 / 0   403
+F4e2        sub     values ["tes*"]                 (prefix wildcard) [valid]      60 / 0   403
+
+Reading: values are exact strings. An array claim needs valueType StringArray. Booleans and wildcards never matched.
+Nested claims work with a dotted name.

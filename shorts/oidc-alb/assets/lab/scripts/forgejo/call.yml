@@ -1,0 +1,25 @@
+# Lab only. `runs-on: host` runs each job, pull-request jobs included, in the runner's own environment (here the
+# runner container from runner.Containerfile), not in a fresh container per job. On a shared instance use a
+# per-job container label, and keep pull-request jobs off runners that can reach deploy targets.
+name: call-datum-alb
+on: [workflow_dispatch, push, pull_request]
+enable-openid-connect: true
+env:
+  GW_HOST: <alb-host>
+  CTRL_HOST: <origin-a-host>
+jobs:
+  t1-default-audience:
+    runs-on: host
+    steps:
+      - run: |
+          curl -s https://<forgejo-host>/labadmin/oidc-lab-forgejo/raw/branch/main/.forgejo/scripts/call.sh -o /tmp/call.sh && bash /tmp/call.sh t1-default-audience -
+  t2-correct-audience:
+    runs-on: host
+    steps:
+      - run: |
+          curl -s https://<forgejo-host>/labadmin/oidc-lab-forgejo/raw/branch/main/.forgejo/scripts/call.sh -o /tmp/call.sh && bash /tmp/call.sh t2-correct-audience oidc-lab-api
+  t3-forged-headers:
+    runs-on: host
+    steps:
+      - run: |
+          curl -s https://<forgejo-host>/labadmin/oidc-lab-forgejo/raw/branch/main/.forgejo/scripts/call.sh -o /tmp/call.sh && bash /tmp/call.sh t3-forged-headers oidc-lab-api -H 'x-fj-event: workflow_dispatch' -H 'x-fj-repo: evil/evil'

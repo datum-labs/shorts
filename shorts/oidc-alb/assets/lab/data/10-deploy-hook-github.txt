@@ -1,0 +1,147 @@
+# GitHub Actions -> deploy hook behind the Datum ALB. Lab capture 2026-12-12.
+# Policy: manifests/securitypolicy-deploy.yaml (audience deploy-hook; rule: sub must be the main branch)
+# Workflow: scripts/github/deploy.yml. Claims are the decoded payload only; no token or signature was printed.
+
+################ push to main, run 48925761479
+-- token claims
+{
+  "actor": "<owner>",
+  "actor_id": "<owner-id>",
+  "aud": "deploy-hook",
+  "base_ref": "",
+  "check_run_id": "150475729135",
+  "event_name": "push",
+  "exp": 1797046704,
+  "head_ref": "",
+  "iat": 1797046404,
+  "iss": "https://token.actions.githubusercontent.com",
+  "job_workflow_ref": "<owner>/oidc-lab-gha/.github/workflows/deploy.yml@refs/heads/main",
+  "job_workflow_sha": "aaa6806185361b337b547416bb7b695484d60482b954fedbffc31b4d275035d5",
+  "jti": "72d7a282-6319-4af5-8b87-47db025dedbe",
+  "nbf": 1797046104,
+  "ref": "refs/heads/main",
+  "ref_protected": "false",
+  "ref_type": "branch",
+  "repository": "<owner>/oidc-lab-gha",
+  "repository_id": "<repo-id>",
+  "repository_owner": "<owner>",
+  "repository_owner_id": "<owner-id>",
+  "repository_visibility": "public",
+  "run_attempt": "1",
+  "run_id": "48925761479",
+  "run_number": "1",
+  "runner_environment": "github-hosted",
+  "sha": "aaa6806185361b337b547416bb7b695484d60482b954fedbffc31b4d275035d5",
+  "sub": "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:ref:refs/heads/main",
+  "workflow": "deploy",
+  "workflow_ref": "<owner>/oidc-lab-gha/.github/workflows/deploy.yml@refs/heads/main",
+  "workflow_sha": "aaa6806185361b337b547416bb7b695484d60482b954fedbffc31b4d275035d5"
+}
+== no token  2026-12-12T03:33:24Z
+HTTP 401
+Jwt is missing
+== token with the default audience  2026-12-12T03:33:24Z
+HTTP 403
+Audiences in Jwt are not allowed
+== token for deploy-hook  2026-12-12T03:33:24Z
+HTTP 202
+{"deploying": "<owner>/oidc-lab-gha@aaa6806", "ref": "refs/heads/main"}
+== token for deploy-hook + forged headers  2026-12-12T03:33:25Z
+HTTP 202
+{"deploying": "<owner>/oidc-lab-gha@aaa6806", "ref": "refs/heads/main"}
+
+################ push to branch oidc-lab-feature, run 48925882022
+-- token claims
+{
+  "actor": "<owner>",
+  "actor_id": "<owner-id>",
+  "aud": "deploy-hook",
+  "base_ref": "",
+  "check_run_id": "150476126527",
+  "event_name": "push",
+  "exp": 1797046780,
+  "head_ref": "",
+  "iat": 1797046480,
+  "iss": "https://token.actions.githubusercontent.com",
+  "job_workflow_ref": "<owner>/oidc-lab-gha/.github/workflows/deploy.yml@refs/heads/oidc-lab-feature",
+  "job_workflow_sha": "0ebbebc8784da1cb199e60efd18dfcccc9c64ae8d52919b3e56bd003f76a8148",
+  "jti": "4a9cfa71-ff5f-4fdf-9b18-b3b6ba25c1eb",
+  "nbf": 1797046180,
+  "ref": "refs/heads/oidc-lab-feature",
+  "ref_protected": "false",
+  "ref_type": "branch",
+  "repository": "<owner>/oidc-lab-gha",
+  "repository_id": "<repo-id>",
+  "repository_owner": "<owner>",
+  "repository_owner_id": "<owner-id>",
+  "repository_visibility": "public",
+  "run_attempt": "1",
+  "run_id": "48925882022",
+  "run_number": "2",
+  "runner_environment": "github-hosted",
+  "sha": "0ebbebc8784da1cb199e60efd18dfcccc9c64ae8d52919b3e56bd003f76a8148",
+  "sub": "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:ref:refs/heads/oidc-lab-feature",
+  "workflow": "deploy",
+  "workflow_ref": "<owner>/oidc-lab-gha/.github/workflows/deploy.yml@refs/heads/oidc-lab-feature",
+  "workflow_sha": "0ebbebc8784da1cb199e60efd18dfcccc9c64ae8d52919b3e56bd003f76a8148"
+}
+== no token  2026-12-12T03:34:40Z
+HTTP 401
+Jwt is missing
+== token with the default audience  2026-12-12T03:34:41Z
+HTTP 403
+Audiences in Jwt are not allowed
+== token for deploy-hook  2026-12-12T03:34:41Z
+HTTP 403
+RBAC: access denied
+== token for deploy-hook + forged headers  2026-12-12T03:34:41Z
+HTTP 403
+RBAC: access denied
+
+################ pull request #3 from oidc-lab-feature, run 48925885297
+-- token claims
+{
+  "actor": "<owner>",
+  "actor_id": "<owner-id>",
+  "aud": "deploy-hook",
+  "base_ref": "main",
+  "check_run_id": "150476137365",
+  "event_name": "pull_request",
+  "exp": 1797046782,
+  "head_ref": "oidc-lab-feature",
+  "iat": 1797046482,
+  "iss": "https://token.actions.githubusercontent.com",
+  "job_workflow_ref": "<owner>/oidc-lab-gha/.github/workflows/deploy.yml@refs/pull/3/merge",
+  "job_workflow_sha": "5cccc559434ded527c390feb495cd66cbf6e28e9a2a7b46005aca9a5ced723bf",
+  "jti": "58ab0a8f-816b-45b4-ab7b-d18e08aca7a4",
+  "nbf": 1797046182,
+  "ref": "refs/pull/3/merge",
+  "ref_protected": "false",
+  "ref_type": "branch",
+  "repository": "<owner>/oidc-lab-gha",
+  "repository_id": "<repo-id>",
+  "repository_owner": "<owner>",
+  "repository_owner_id": "<owner-id>",
+  "repository_visibility": "public",
+  "run_attempt": "1",
+  "run_id": "48925885297",
+  "run_number": "3",
+  "runner_environment": "github-hosted",
+  "sha": "5cccc559434ded527c390feb495cd66cbf6e28e9a2a7b46005aca9a5ced723bf",
+  "sub": "repo:<owner>@<owner-id>/oidc-lab-gha@<repo-id>:pull_request",
+  "workflow": "deploy",
+  "workflow_ref": "<owner>/oidc-lab-gha/.github/workflows/deploy.yml@refs/pull/3/merge",
+  "workflow_sha": "5cccc559434ded527c390feb495cd66cbf6e28e9a2a7b46005aca9a5ced723bf"
+}
+== no token  2026-12-12T03:34:42Z
+HTTP 401
+Jwt is missing
+== token with the default audience  2026-12-12T03:34:43Z
+HTTP 403
+Audiences in Jwt are not allowed
+== token for deploy-hook  2026-12-12T03:34:43Z
+HTTP 403
+RBAC: access denied
+== token for deploy-hook + forged headers  2026-12-12T03:34:43Z
+HTTP 403
+RBAC: access denied

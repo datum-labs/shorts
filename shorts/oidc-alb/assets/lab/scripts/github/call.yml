@@ -1,0 +1,65 @@
+name: call-datum-alb
+on:
+  push:
+    paths: ['.github/workflows/call.yml']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+env:
+  GW_HOST: <alb-host>
+  CTRL_HOST: <origin-a-host>
+jobs:
+  t1-default-audience:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch script (checkout cannot fetch SHA-256 repos)
+        run: curl -fsSL -o call.sh https://raw.githubusercontent.com/${{ github.repository }}/main/.github/scripts/call.sh && chmod +x call.sh
+      - run: ./call.sh t1-default-audience - "0"
+  t2-main-allowed:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch script (checkout cannot fetch SHA-256 repos)
+        run: curl -fsSL -o call.sh https://raw.githubusercontent.com/${{ github.repository }}/main/.github/scripts/call.sh && chmod +x call.sh
+      - run: ./call.sh t2-main-allowed oidc-lab-api "0 0"
+  t3-env-pro:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: pro
+    steps:
+      - name: fetch script (checkout cannot fetch SHA-256 repos)
+        run: curl -fsSL -o call.sh https://raw.githubusercontent.com/${{ github.repository }}/main/.github/scripts/call.sh && chmod +x call.sh
+      - run: ./call.sh t3-env-pro oidc-lab-api "0"
+  t4-env-free:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: free
+    steps:
+      - name: fetch script (checkout cannot fetch SHA-256 repos)
+        run: curl -fsSL -o call.sh https://raw.githubusercontent.com/${{ github.repository }}/main/.github/scripts/call.sh && chmod +x call.sh
+      - run: ./call.sh t4-env-free oidc-lab-api "0"
+  t5-forged-headers:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch script (checkout cannot fetch SHA-256 repos)
+        run: curl -fsSL -o call.sh https://raw.githubusercontent.com/${{ github.repository }}/main/.github/scripts/call.sh && chmod +x call.sh
+      - run: |
+          ./call.sh t5-forged-headers oidc-lab-api "0" -H 'x-plan: pro' -H 'x-repo: evil/evil'
+  t8-other-branch:
+    if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch script (checkout cannot fetch SHA-256 repos)
+        run: curl -fsSL -o call.sh https://raw.githubusercontent.com/${{ github.repository }}/main/.github/scripts/call.sh && chmod +x call.sh
+      - run: ./call.sh t8-other-branch oidc-lab-api "0"
+  t9-pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch script (checkout cannot fetch SHA-256 repos)
+        run: curl -fsSL -o call.sh https://raw.githubusercontent.com/${{ github.repository }}/main/.github/scripts/call.sh && chmod +x call.sh
+      - run: ./call.sh t9-pull-request oidc-lab-api "0"

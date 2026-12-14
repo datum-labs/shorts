@@ -1,0 +1,20 @@
+# Forgejo Actions runs against the Datum ALB after the switch to localJWKS. Captured 2026-12-11 ~23:47-23:50 UTC, forgejo-runner v13.3.0.
+# Rows: run trigger, then the job lines. Routing rule: x-fj-event (from claim event_name) = workflow_dispatch -> origin B, else origin A.
+[t1-default-audience] token claims: {"aud":"https://<forgejo-host>/labadmin","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main","ref":"refs/heads/main","event_name":"push","lifetime_s":3600}
+[t1-default-audience] call#1 status=403 time_total=0.104205s "body":"Audiences in Jwt are not allowed"
+[t2-correct-audience] token claims: {"aud":"oidc-lab-api","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main","ref":"refs/heads/main","event_name":"push","lifetime_s":3600}
+[t2-correct-audience] call#1 status=200 time_total=0.198997s {"origin":"echo-a","fj_event":"push","fj_repo":"labadmin/oidc-lab-forgejo","fj_ref":"refs/heads/main","fj_wf":"labadmin/oidc-lab-forgejo/.forgejo/workflows/call.yml@refs/heads/main","x_plan":null,"authz_at_origin":true}
+[t3-forged-headers] token claims: {"aud":"oidc-lab-api","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/main","ref":"refs/heads/main","event_name":"push","lifetime_s":3600}
+[t3-forged-headers] call#1 status=200 time_total=0.131923s {"origin":"echo-a","fj_event":"push","fj_repo":"labadmin/oidc-lab-forgejo","fj_ref":"refs/heads/main","fj_wf":"labadmin/oidc-lab-forgejo/.forgejo/workflows/call.yml@refs/heads/main","x_plan":null,"authz_at_origin":true}
+[t1-default-audience] token claims: {"aud":"https://<forgejo-host>/labadmin","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/test","ref":"refs/heads/test","event_name":"push","lifetime_s":3600}
+[t1-default-audience] call#1 status=403 time_total=0.058847s "body":"Audiences in Jwt are not allowed"
+[t2-correct-audience] token claims: {"aud":"oidc-lab-api","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/test","ref":"refs/heads/test","event_name":"push","lifetime_s":3600}
+[t2-correct-audience] call#1 status=403 time_total=0.066809s "body":"RBAC: access denied"
+[t3-forged-headers] token claims: {"aud":"oidc-lab-api","sub":"repo:labadmin/oidc-lab-forgejo:ref:refs/heads/test","ref":"refs/heads/test","event_name":"push","lifetime_s":3600}
+[t3-forged-headers] call#1 status=403 time_total=0.064967s "body":"RBAC: access denied"
+[t1-default-audience] token claims: {"aud":"https://<forgejo-host>/labadmin","sub":"repo:labadmin/oidc-lab-forgejo:pull_request","ref":"refs/pull/1/head","event_name":"pull_request","lifetime_s":3600}
+[t1-default-audience] call#1 status=403 time_total=0.062765s "body":"Audiences in Jwt are not allowed"
+[t2-correct-audience] token claims: {"aud":"oidc-lab-api","sub":"repo:labadmin/oidc-lab-forgejo:pull_request","ref":"refs/pull/1/head","event_name":"pull_request","lifetime_s":3600}
+[t2-correct-audience] call#1 status=403 time_total=0.076821s "body":"RBAC: access denied"
+[t3-forged-headers] token claims: {"aud":"oidc-lab-api","sub":"repo:labadmin/oidc-lab-forgejo:pull_request","ref":"refs/pull/1/head","event_name":"pull_request","lifetime_s":3600}
+[t3-forged-headers] call#1 status=403 time_total=0.079207s "body":"RBAC: access denied"

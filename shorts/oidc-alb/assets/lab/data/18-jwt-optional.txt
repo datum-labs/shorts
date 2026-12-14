@@ -1,0 +1,18 @@
+# jwt.optional: true on a route that routes on x-plan. Lab, 2026-12-11 17:46 UTC. Raw: lab evidence B2-E6.txt.
+# Policy: jwt provider with claimToHeaders plan -> x-plan, recomputeRoute: true, plus optional: true.
+# HTTPProxy rule: x-plan: pro -> origin B, otherwise origin A.
+
+2026-12-11T17:46:30Z  [a-no-token-no-extra]
+cmd: curl -si --max-time 20 https://<alb-host>/ 
+status: HTTP/2 200   curl_exit=0
+origin(os.hostname): oidc-lab-echo-a-default-us-east-1-0
+headers at origin: x-plan='ABSENT' x-user='ABSENT' authorization_present=no
+
+2026-12-11T17:46:30Z  [b-no-token+client-xplan-pro]
+cmd: curl -si --max-time 20 -H x-plan:\ pro https://<alb-host>/ 
+status: HTTP/2 200   curl_exit=0
+origin(os.hostname): oidc-lab-echo-b-default-us-east-1-0
+headers at origin: x-plan='ABSENT' x-user='ABSENT' authorization_present=no
+
+# Before optional: the same no-token request got 401. After: 200, and a client-sent x-plan: pro still chose origin B.
+# The origin did not see x-plan (the header was removed), but the route had already been chosen on it.

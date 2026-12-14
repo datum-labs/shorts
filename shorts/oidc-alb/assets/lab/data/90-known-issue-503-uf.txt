@@ -1,0 +1,32 @@
+# 503 responses seen only from GitHub-hosted runners, only on requests routed to origin A (instance fd20:0:77::1).
+# Envoy response_flags=UF (upstream connection failure). Same origin answered 200 from a workstation at the same time (24/24). Cause not found.
+# cmd: datumctl alb logs --code 503 --since 40m -o wide   (UTC 2026-12-12T00:19:44Z)
+TIME       PROXY             METHOD   STATUS   PATH   HOST                               DURATION   REQUEST ID                             UPSTREAM
+00:17:01   oidc-lab-echo-a   GET      503      /      <origin-a-host>   0ms        43a8a299-eaad-4257-ae87-2148c21ff391   [fd20:0:77::1:0:0]:8080
+00:17:01   oidc-lab-echo-a   GET      503      /      <origin-a-host>   0ms        30be6087-95a5-4040-8e01-f812182fec73   [fd20:0:77::1:0:0]:8080
+00:17:01   oidc-lab-echo-a   GET      503      /      <origin-a-host>   0ms        0b4b9ace-f874-4c2e-8474-93eeabe6f4ac   [fd20:0:77::1:0:0]:8080
+00:17:01   oidc-lab-gw       GET      503      /      <alb-host>   149ms      93c367da-5669-44da-9bff-55fe79b1bd58   [fd20:0:77::1:0:0]:8080
+00:17:01   oidc-lab-gw       GET      503      /      <alb-host>   1ms        0ae76bc6-3e7c-4d04-b851-6ed546ccbc59   [fd20:0:77::1:0:0]:8080
+00:17:01   oidc-lab-gw       GET      503      /      <alb-host>   145ms      c4fd5826-d41a-4995-8b1f-4d2141331073   [fd20:0:77::1:0:0]:8080
+00:17:01   oidc-lab-echo-a   GET      503      /      <origin-a-host>   0ms        6c1fbb06-d586-4826-ad3f-de9f962443a0   [fd20:0:77::1:0:0]:8080
+00:17:01   oidc-lab-echo-a   GET      503      /      <origin-a-host>   0ms        b4d1f8af-e6c6-4492-bc16-7e8a51896960   [fd20:0:77::1:0:0]:8080
+00:17:01   oidc-lab-echo-a   GET      503      /      <origin-a-host>   1ms        bd333a7f-d169-424d-ac35-9d2b345f56d6   [fd20:0:77::1:0:0]:8080
+00:17:01   oidc-lab-gw       GET      503      /      <alb-host>   162ms      f28a8c66-6ff3-4e48-b539-421d7d7a9e80   [fd20:0:77::1:0:0]:8080
+00:17:00   oidc-lab-gw       GET      503      /      <alb-host>   1ms        3608fe43-f95e-4084-b80e-275305552610   [fd20:0:77::1:0:0]:8080
+00:16:50   oidc-lab-web      GET      503      /      <web-host>   0ms        b0bf9c00-d21a-4638-9e97-422f4fb9a3bc   -
+00:14:36   oidc-lab-echo-a   GET      503      /      <origin-a-host>   0ms        e2b71fb6-35e8-4a1e-88d8-d3de1cbd71dd   [fd20:0:77::1:0:0]:8080
+00:14:36   oidc-lab-echo-a   GET      503      /      <origin-a-host>   0ms        0cf1ad9b-2f86-46f6-a69c-2eabbfdc8f1a   [fd20:0:77::1:0:0]:8080
+00:14:36   oidc-lab-echo-a   GET      503      /      <origin-a-host>   0ms        4b9f9acf-eba7-4167-ae94-8ea8927ff4a7   [fd20:0:77::1:0:0]:8080
+00:14:36   oidc-lab-gw       GET      503      /      <alb-host>   1ms        715abc59-43ad-47ec-a75d-f68e05999304   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-echo-a   GET      503      /      <origin-a-host>   1ms        4ca288c8-db9e-4fcf-8688-b4333701c4e5   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-echo-a   GET      503      /      <origin-a-host>   33ms       dfe4ccb4-b1f7-4e95-9dcf-1c0a6ba3a9de   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-gw       GET      503      /      <alb-host>   162ms      673169da-e97b-4792-921e-f7e118f84120   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-echo-a   GET      503      /      <origin-a-host>   0ms        32b858b5-5edb-40b2-b76b-3a957e1aaced   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-gw       GET      503      /      <alb-host>   160ms      6f304bff-0b3a-4387-8b04-1e2f57b2828b   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-echo-a   GET      503      /      <origin-a-host>   17ms       c7ea6e07-53e2-4d7d-bb56-187bb7f4bf13   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-gw       GET      503      /      <alb-host>   189ms      7861a89b-4dbe-4a91-8891-67e75ce9102b   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-echo-a   GET      503      /      <origin-a-host>   0ms        020690bd-0ca4-4d96-b53f-3af91bc1c24f   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-gw       GET      503      /      <alb-host>   174ms      349487f1-c7fe-48be-878b-2a03a9c6477a   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-echo-a   GET      503      /      <origin-a-host>   0ms        76c85456-5dfe-495a-a594-e61b4cfb71e7   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-gw       GET      503      /      <alb-host>   153ms      71dd9ac7-2ef2-4ec8-8fb5-6174e8d5b563   [fd20:0:77::1:0:0]:8080
+00:14:35   oidc-lab-gw       GET      503      /      <alb-host>   147ms      c67a16c7-2900-4bdf-9361-299978dc4c3e   [fd20:0:77::1:0:0]:8080

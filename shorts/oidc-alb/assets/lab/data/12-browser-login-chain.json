@@ -1,0 +1,252 @@
+[
+ {
+  "t": "2026-12-12T03:49:11.488Z",
+  "method": "GET",
+  "url": "https://<tools-host>/",
+  "status": 302,
+  "location": "https://<idp-host>/realms/lab/protocol/openid-connect/auth?client_id=oidc-lab-alb&code_challenge=<43 chars>&code_challenge_method=S256&redirect_uri=https://<tools-host>/oauth2/callback&response_type=code&scope=openid email profile&state=<210 chars>",
+  "set_cookie": [
+   {
+    "name": "OauthNonce-<hash>.e517defe35dd5675",
+    "attrs": [
+     "path",
+     "Max-Age",
+     "secure",
+     "HttpOnly"
+    ],
+    "max_age": 600
+   },
+   {
+    "name": "OauthNonce-<hash>",
+    "attrs": [
+     "path",
+     "Max-Age",
+     "secure",
+     "HttpOnly"
+    ],
+    "max_age": 600
+   },
+   {
+    "name": "CodeVerifier-<hash>.e517defe35dd5675",
+    "attrs": [
+     "path",
+     "Max-Age",
+     "secure",
+     "HttpOnly"
+    ],
+    "max_age": 600
+   },
+   {
+    "name": "CodeVerifier-<hash>",
+    "attrs": [
+     "path",
+     "Max-Age",
+     "secure",
+     "HttpOnly"
+    ],
+    "max_age": 600
+   }
+  ],
+  "request_cookie_names": []
+ },
+ {
+  "t": "2026-12-12T03:49:11.774Z",
+  "method": "GET",
+  "url": "https://<idp-host>/realms/lab/protocol/openid-connect/auth?client_id=oidc-lab-alb&code_challenge=<43 chars>&code_challenge_method=S256&redirect_uri=https://<tools-host>/oauth2/callback&response_type=code&scope=openid email profile&state=<210 chars>",
+  "status": 200,
+  "location": null,
+  "set_cookie": [
+   {
+    "name": "AUTH_SESSION_ID",
+    "attrs": [
+     "Version",
+     "Path",
+     "Secure",
+     "HttpOnly",
+     "SameSite"
+    ],
+    "max_age": null
+   },
+   {
+    "name": "KC_AUTH_SESSION_HASH",
+    "attrs": [
+     "Version",
+     "Path",
+     "Max-Age",
+     "Secure",
+     "SameSite"
+    ],
+    "max_age": 60
+   },
+   {
+    "name": "KC_RESTART",
+    "attrs": [
+     "Version",
+     "Path",
+     "Secure",
+     "HttpOnly",
+     "SameSite"
+    ],
+    "max_age": null
+   }
+  ],
+  "request_cookie_names": []
+ },
+ {
+  "t": "2026-12-12T03:49:13.146Z",
+  "method": "POST",
+  "url": "https://<idp-host>/realms/lab/login-actions/authenticate?session_code=<43 chars>&execution=<36 chars>&client_id=oidc-lab-alb&tab_id=<11 chars>&client_data=<394 chars>",
+  "status": 302,
+  "location": "https://<tools-host>/oauth2/callback?state=<210 chars>&session_state=<24 chars>&iss=<41 chars>&code=<98 chars>",
+  "set_cookie": [
+   {
+    "name": "KC_RESTART",
+    "attrs": [
+     "Version",
+     "Path",
+     "Max-Age"
+    ],
+    "max_age": 0
+   },
+   {
+    "name": "KEYCLOAK_IDENTITY",
+    "attrs": [
+     "Version",
+     "Path",
+     "Secure",
+     "HttpOnly",
+     "SameSite"
+    ],
+    "max_age": null
+   },
+   {
+    "name": "KEYCLOAK_SESSION",
+    "attrs": [
+     "Version",
+     "Path",
+     "Max-Age",
+     "Secure",
+     "SameSite"
+    ],
+    "max_age": 36000
+   }
+  ],
+  "request_cookie_names": [
+   "AUTH_SESSION_ID",
+   "KC_AUTH_SESSION_HASH",
+   "KC_RESTART"
+  ]
+ },
+ {
+  "t": "2026-12-12T03:49:13.301Z",
+  "method": "GET",
+  "url": "https://<tools-host>/oauth2/callback?state=<210 chars>&session_state=<24 chars>&iss=<41 chars>&code=<98 chars>",
+  "status": 302,
+  "location": "https://<tools-host>/",
+  "set_cookie": [
+   {
+    "name": "OauthHMAC-<hash>",
+    "attrs": [
+     "path",
+     "Max-Age",
+     "secure",
+     "HttpOnly"
+    ],
+    "max_age": 300
+   },
+   {
+    "name": "OauthExpires-<hash>",
+    "attrs": [
+     "path",
+     "Max-Age",
+     "secure",
+     "HttpOnly"
+    ],
+    "max_age": 300
+   },
+   {
+    "name": "AccessToken-<hash>",
+    "attrs": [
+     "path",
+     "Max-Age",
+     "secure",
+     "HttpOnly"
+    ],
+    "max_age": 300
+   },
+   {
+    "name": "id-token",
+    "attrs": [
+     "path",
+     "Max-Age",
+     "secure",
+     "HttpOnly"
+    ],
+    "max_age": 300
+   },
+   {
+    "name": "RefreshToken-<hash>",
+    "attrs": [
+     "path",
+     "Max-Age",
+     "secure",
+     "HttpOnly"
+    ],
+    "max_age": 1800
+   },
+   {
+    "name": "OauthNonce-<hash>.e517defe35dd5675",
+    "attrs": [
+     "path",
+     "expires"
+    ],
+    "max_age": null
+   },
+   {
+    "name": "OauthNonce-<hash>",
+    "attrs": [
+     "path",
+     "expires"
+    ],
+    "max_age": null
+   },
+   {
+    "name": "CodeVerifier-<hash>.e517defe35dd5675",
+    "attrs": [
+     "path",
+     "expires"
+    ],
+    "max_age": null
+   },
+   {
+    "name": "CodeVerifier-<hash>",
+    "attrs": [
+     "path",
+     "expires"
+    ],
+    "max_age": null
+   }
+  ],
+  "request_cookie_names": [
+   "CodeVerifier-<hash>",
+   "CodeVerifier-<hash>.e517defe35dd5675",
+   "OauthNonce-<hash>",
+   "OauthNonce-<hash>.e517defe35dd5675"
+  ]
+ },
+ {
+  "t": "2026-12-12T03:49:13.497Z",
+  "method": "GET",
+  "url": "https://<tools-host>/",
+  "status": 200,
+  "location": null,
+  "set_cookie": [],
+  "request_cookie_names": [
+   "AccessToken-<hash>",
+   "OauthExpires-<hash>",
+   "OauthHMAC-<hash>",
+   "RefreshToken-<hash>",
+   "id-token"
+  ]
+ }
+]

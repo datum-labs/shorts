@@ -1,0 +1,17 @@
+# Lab only. `runs-on: host` runs each job, pull-request jobs included, in the runner's own environment (here the
+# runner container from runner.Containerfile), not in a fresh container per job. On a shared instance use a
+# per-job container label, and keep pull-request jobs off runners that can reach deploy targets.
+name: probe
+on: [workflow_dispatch, push]
+enable-openid-connect: true
+jobs:
+  probe:
+    runs-on: host
+    steps:
+      - name: claims
+        run: |
+          T=$(curl -s -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=oidc-lab-api" | jq -r .value)
+          dec(){ echo "$T" | cut -d. -f$1 | tr '_-' '/+' | jq -R '. as $s | ($s + ("="*((4-($s|length)%4)%4))) | @base64d | fromjson'; }
+          dec 1; dec 2
+          DT=$(curl -s -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r .value)
+          echo default-aud:; echo "$DT" | cut -d. -f2 | tr '_-' '/+' | jq -R '. as $s | ($s + ("="*((4-($s|length)%4)%4))) | @base64d | fromjson | .aud'

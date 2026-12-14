@@ -1,0 +1,15 @@
+# SecurityPolicy applied before its OIDC issuer was reachable. Lab, 2026-12-12 (UTC).
+# Policy: manifests/securitypolicy-tools.yaml. Status read with:
+#   datumctl get securitypolicy oidc-lab-tools -o jsonpath='{.status.ancestors[0].conditions[*].reason}'
+# Probe: curl -s -o /dev/null -w '%{http_code}' https://<tools-host>/
+
+~03:32Z  policy applied (times with ~ are from the session log, not a timestamped capture). Keycloak VM still booting: https://<idp-host>/realms/lab/.well-known/openid-configuration -> 502
+~03:36Z  Keycloak discovery URL -> 200
+         status Invalid ("policy configuration is invalid"); probe -> 401
+~03:36Z  datumctl annotate securitypolicy oidc-lab-tools oidc-lab/rev=2 --overwrite
+         10 polls, 15 s apart (150 s): status Invalid, probe -> 401 every time
+~03:39Z  spec changed (authorization block removed)          -> Accepted, probe -> 302 to Keycloak
+~03:40Z  original spec applied again (authorization restored) -> Accepted (generation 3, observed 3), probe -> 302
+
+Reading: an annotation change did not make the controller re-read the issuer; a spec change did.
+The authorization block was not the cause: the same block was Accepted once Keycloak was up.

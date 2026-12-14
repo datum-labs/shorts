@@ -1,0 +1,14 @@
+# First-binding lab: the backend is a test origin that echoes x-webauth-user.
+# Create this first; its status.hostnames[0] is <tools-host>, used in the IdP's redirect URI.
+apiVersion: networking.datumapis.com/v1alpha
+kind: HTTPProxy
+metadata:
+  name: oidc-lab-bind
+  namespace: default
+spec:
+  rules:
+  - matches:
+    - path: {type: PathPrefix, value: /}
+    backends:
+    - endpoint: https://<app-host>
+      weight: 1
