@@ -1,0 +1,44 @@
+# 15. prepare.sh (with Cisco's signature checks) and a no-cache build, run 2026-12-11.
+# prepare.sh: GNU tar 1.35, rootless Podman 5, TMPDIR on disk. CISCO_CA_DIR held crcam2.cer and innerspace.cer,
+# fetched from https://www.cisco.com/security/pki/certs/ and matching the SHA-256 hashes in Cisco's program.
+# The build log is from the earlier run of the same Containerfile; layer IDs between steps cut.
+$ CISCO_CA_DIR=~/cisco-ca ./prepare.sh ~/nso-6.7-freetrial.container-image-prod.linux.x86_64.signed.bin
+tar: tar (GNU tar) 1.35
+== verifying nso-6.7.container-image-prod.linux.x86_64.tar.gz
+CA chain innerspace chosen based on finding 'innerspace' string in eecert
+Using cert chain 'innerspace' (crcam2.cer and innerspace.cer)
+Using locally-provided rootCA certificate $CISCO_CA_DIR/crcam2.cer
+Using locally-provided subCA certificate $CISCO_CA_DIR/innerspace.cer
+Successfully verified root, subca and end-entity certificate chain.
+Successfully fetched a public key from tailf.cer
+Successfully verified the signature of nso-6.7.container-image-prod.linux.x86_64.tar.gz using tailf.cer
+== verifying ncs-6.7-cisco-ios-6.114.4.tar.gz
+CA chain innerspace chosen based on finding 'innerspace' string in eecert
+Using cert chain 'innerspace' (crcam2.cer and innerspace.cer)
+Using locally-provided rootCA certificate $CISCO_CA_DIR/crcam2.cer
+Using locally-provided subCA certificate $CISCO_CA_DIR/innerspace.cer
+Successfully verified root, subca and end-entity certificate chain.
+Successfully fetched a public key from tailf.cer
+Successfully verified the signature of ncs-6.7-cisco-ios-6.114.4.tar.gz using tailf.cer
+Getting image source signatures
+Copying blob sha256:9e9764e4b7ade9655e7e610aa6753d6489036493aa11fc5e9bfbb1f37aa4ec2b
+Copying blob sha256:8ccf53d2705a10db19bd46daa7635d3e68a94940e7eed2ef62e439e5e2d1e4da
+Copying blob sha256:0444bb5deebad6c009e1f472b290e944fa5c03e9f67a6379c845c20ce7c4c00e
+Copying config sha256:ee26886db589d6e3f17ff6102290879123727f98646dca670fe2c60db851afc4
+Writing manifest to image destination
+Loaded image: docker.io/library/cisco-nso-prod:6.7
+cisco-ios-cli-6.114
+
+$ podman build --no-cache --format docker -t nso-local:6.7-capture -f Containerfile .
+STEP 1/10: FROM docker.io/library/cisco-nso-prod:6.7
+STEP 2/10: COPY patch_ncs_conf.py /tmp/patch_ncs_conf.py
+STEP 3/10: ENV NCS_WEBUI_TRANSPORT_TCP=true     NCS_JAVA_VM_OPTIONS="-Xmx1g -XX:+UseG1GC -XX:+UseStringDeduplication"
+STEP 4/10: EXPOSE 8080
+STEP 5/10: USER root
+STEP 6/10: RUN python3 /tmp/patch_ncs_conf.py /defaults/ncs.conf && rm /tmp/patch_ncs_conf.py  && rm -f /etc/ncs/post-ncs-start.d/10-cron-logrotate.sh && chown -R nso:nso /nso/etc
+STEP 7/10: COPY --chown=998:997 packages/ /nso/run/packages/
+STEP 8/10: COPY --chmod=0755 netsim-run.sh /netsim/run.sh
+STEP 9/10: RUN chown nso:nso /opt/ncs/current/netsim/confd/etc/confd/ssh/ssh_host_*
+STEP 10/10: USER nso
+COMMIT nso-local:6.7-capture
+Successfully tagged localhost/nso-local:6.7-capture

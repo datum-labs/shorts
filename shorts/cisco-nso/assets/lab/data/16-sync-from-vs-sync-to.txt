@@ -1,0 +1,31 @@
+# 16. sync-from keeps a device's change; sync-to undoes it. Local rootless Podman, 2026-12-11.
+# NSO (localhost/nso-local:6.7-lab) and one netsim IOS device on an IPv6 Podman network, no-new-privileges, no volume.
+# Device changes are typed into netsim's IOS CLI with ncs-netsim cli-i; NSO calls are RESTCONF from inside the NSO container.
+
+== baseline
+    "result": "in-sync"
+device: (no snmp-server community lines)
+
+== A. change on the device, then sync-from (accept the change into NSO)
+device: snmp-server community lab-ro RO
+check-sync:
+    "result": "out-of-sync",
+sync-from:
+    "result": true
+check-sync:
+    "result": "in-sync"
+device after sync-from: snmp-server community lab-ro RO   <- the change stays; NSO's copy now includes it
+
+== B. another change on the device, then sync-to (push NSO's copy back to the device)
+device: snmp-server community drift-rw RW snmp-server community lab-ro RO 
+check-sync:
+    "result": "out-of-sync",
+compare-config:
+    "diff": "\n devices {\n     device ios0 {\n         config {\n             snmp-server {\n+                community drift-rw {\n+                    RW;\n+                }\n             }\n         }\n     }\n }\n"
+  }
+}
+sync-to:
+    "result": true
+check-sync:
+    "result": "in-sync"
+device after sync-to: snmp-server community lab-ro RO    <- drift-rw is gone; lab-ro stays because NSO's copy has it

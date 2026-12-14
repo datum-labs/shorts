@@ -1,0 +1,36 @@
+# 14. Cisco's image vs the repackaged image, under the same Datum-like limits (local, rootless Podman, 2026-12-11)
+# Both: --network cnso-v6only (IPv6-only subnet) --security-opt no-new-privileges --memory 2g, no volume,
+#       -e ADMIN_USERNAME=admin -e 'ADMIN_PASSWORD=$0$labpass' -e EXTRA_ARGS=--with-package-reload
+# Started 15:41:21 local.
+
+== Cisco's image: docker.io/library/cisco-nso-prod:6.7 (unchanged)
+$ podman logs cap-stock   # first lines, then the last lines (openssl progress dots and the Erlang stack trace cut)
+Taking ownership of all NSO directories for nso
+sudo: The "no new privileges" flag is set, which prevents sudo from running as root.
+sudo: If sudo is running in a container, you may need to adjust the container configuration to disable the flag.
+No NSO configuration found in any volume, using default file provided with the NSO (/etc/ncs/ncs.conf.in)
+No NSO configuration found in any volume, using default file provided with the NSO (/defaults/aaa_init.xml)
+No CDB crypto_keys file found, generating one!
+/run-nso.sh: line 134: /nso/etc/ncs.crypto_keys: Permission denied
+cat: /nso/etc/ncs.crypto_keys: No such file or directory
+No SSH key found, generating one!
+Saving key "/nso/etc/ssh/ssh_host_ed25519_key" failed: Permission denied
+mkdir: cannot create directory '/nso/etc/ssl': Permission denied
+  [...]
+** {function_clause,[{confd_crypto,validate_active_key_generation,
+    reason: reached_max_restart_intensity
+<CRIT> 11-Dec-2026::23:41:25.485 c5057b98f2ab ncs[19]: - Internal error: Supervision terminated
+run-nso.sh: NSO exited during startup (exit code 19) - exiting container
+$ podman ps -a --filter name=cap-stock --format '{{.Status}}'
+Exited (19) About a minute ago
+# podman inspect: started 15:41:21.68, finished 15:41:35.95 (14 s), exit 19
+
+== Repackaged image: localhost/nso-local:6.7-capture (assets/lab/Containerfile, 10 build steps)
+15:42:10  ncs_cmd -c get_phase -> phase: 2 flags: 0x0   (container started 15:41:22, phase 0 at 15:42:04 poll, phase 2 at 15:42:10 poll; container healthy)
+$ grep ' 0A ' /proc/net/tcp6   # listening sockets
+  00000000000000000000000000000000:1F90
+  0000000000000000FFFF00000100007F:9411
+  (00000000000000000000000000000000:1F90 = [::]:8080)
+$ # from a second container on the same IPv6-only network, proxy variables unset
+RESTCONF, right password: HTTP 200
+RESTCONF, wrong password: HTTP 401

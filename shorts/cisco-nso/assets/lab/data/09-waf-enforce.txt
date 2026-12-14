@@ -1,0 +1,13 @@
+== Enforce, effective (retest)
+attack: XSS in query                                       -> 403
+attack: SQLi in query                                      -> 403
+attack: shell metachar in query                            -> 403
+attack: XSS+SQLi in JSON body                              -> 403
+legit: GET version                                         -> 200
+legit: GET device list                                     -> 400
+legit: PATCH add device                                    -> 403
+legit: action POST check-sync                              -> 403
+legit: action POST sync-from                               -> 403
+legit: live-status exec 'show running-config | include ip' -> 403
+legit: config push hostname                                -> 403
+legit: config push ACL text w/ quotes+semicolon in banner  -> 403

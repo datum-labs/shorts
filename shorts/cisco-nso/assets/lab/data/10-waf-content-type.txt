@@ -1,0 +1,9 @@
+== content-type isolation, same URL (POST check-sync), Enforce
+no Content-Type, no body                                       -> 200
+Content-Type: application/yang-data+json                       -> 403
+Content-Type: application/yang-data+xml                        -> 403
+Content-Type: application/json                                 -> 415
+Content-Type: application/xml                                  -> 415
+Accept: yang-data+json only, no Content-Type                   -> 200
+GET device list, Accept yang-data+json                         -> 200
+GET device list, no Accept                                     -> 400

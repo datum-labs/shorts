@@ -1,0 +1,2 @@
+restart of cnso-lab at 16:47:23Z; afterwards GET /restconf/data/tailf-ncs:devices/device -> HTTP 204 (empty): CDB did not survive.
+before: {"tailf-ncs:device":[{"name":"ios0"}]}
