@@ -1,0 +1,32 @@
+# 17. Runbook check against the live lab, 2026-12-11: the lookups, registration and drift steps exactly as in assets/lab/README.md.
+# Run from a laptop; datumctl in a container; NSO password read from .env into $PW (not shown). Output filtered to result lines.
+$ DEV=$(datumctl get instances -l compute.datumapis.com/workload-name=cnso-lab-ios -o jsonpath='{.items[0].metadata.name}')
+cnso-lab-ios-us-east-us-east-1-0
+$ DEVW=$(datumctl get instances -l compute.datumapis.com/workload-name=cnso-lab-ios-west -o jsonpath='{.items[0].metadata.name}')
+cnso-lab-ios-west-us-west-us-west-1-0
+$ curl -s -o /dev/null -w '%{http_code}' -u "admin:$PW" https://$H/restconf/data
+200
+$ scripts/add-device.sh https://$H "admin:$PW" ios0 $DEV.instances.datum.internal     # re-registration: host keys 'unchanged'
+add: HTTP 204
+    "result": "unchanged",
+    "info": "(admin) Connected to ios0 - fd20:0:52:1:0:2:::10022"
+    "result": true
+$ scripts/add-device.sh https://$H "admin:$PW" ioswest $DEVW.instances.datum.internal
+add: HTTP 204
+    "result": "unchanged",
+    "info": "(admin) Connected to ioswest - fd20:0:52:2:0:1:::10022"
+    "result": true
+$ scripts/drift-demo.sh https://$H "admin:$PW" ioswest $DEVW      # first drift run on the us-west-1 device
+== 1. baseline (after sync-from)
+    "result": "in-sync"
+== 2. change made directly on the device, NSO not involved
+== 3. NSO check-sync
+    "result": "out-of-sync",
+== 4. NSO compare-config (what changed)
+    "diff": "\n devices {\n     device ioswest {\n         config {\n+            hostname core-sw-07;\n             snmp-server {\n+                community lab-ro {\n+                    RO;\n+                }\n             }\n         }\n     }\n }\n"
+== 5. accept the device's change into NSO (sync-from), then check-sync
+    "result": "in-sync"
+== 6. cleanup on the device (hostname back, community removed)
+
+# Step 6 of that run still set 'hostname ios0' (the old cleanup). netsim starts with no hostname, so the cleanup now
+# runs 'no hostname'; both devices were reset to no hostname and no community, then sync-from on both: in-sync.

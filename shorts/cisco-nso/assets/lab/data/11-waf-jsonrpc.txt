@@ -1,0 +1,2 @@
+== JSON-RPC under Enforce
+POST /jsonrpc login (application/json) -> {"jsonrpc":"2.0","result":{},"id":1} [HTTP 200]

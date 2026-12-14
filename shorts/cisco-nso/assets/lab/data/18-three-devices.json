@@ -1,0 +1,65 @@
+{
+  "captured_at": "2026-12-14T18:04:15.332467+00:00",
+  "controller": "cnso-lab",
+  "controller_location": "us-east-1",
+  "inventory": {
+    "http_status": 200,
+    "body": {
+      "tailf-ncs:device": [
+        {
+          "name": "ios0"
+        },
+        {
+          "name": "ioscentral"
+        },
+        {
+          "name": "ioswest"
+        }
+      ]
+    }
+  },
+  "devices": [
+    {
+      "name": "ios0",
+      "workload": "cnso-lab-ios",
+      "location": "us-east-1",
+      "image": "ghcr.io/YOUR-USER/datum-cnso@sha256:9ee16532f8c52424404b453da0ff7d0644ec2125ece520c2bceb6de66ba6124c",
+      "ready_replicas": 1,
+      "elapsed_seconds": 0.792,
+      "http_status": 200,
+      "body": {
+        "tailf-ncs:output": {
+          "result": "in-sync"
+        }
+      }
+    },
+    {
+      "name": "ioscentral",
+      "workload": "cnso-lab-ios-central",
+      "location": "us-central-1",
+      "image": "ghcr.io/YOUR-USER/datum-cnso@sha256:9ee16532f8c52424404b453da0ff7d0644ec2125ece520c2bceb6de66ba6124c",
+      "ready_replicas": 1,
+      "elapsed_seconds": 0.57,
+      "http_status": 200,
+      "body": {
+        "tailf-ncs:output": {
+          "result": "in-sync"
+        }
+      }
+    },
+    {
+      "name": "ioswest",
+      "workload": "cnso-lab-ios-west",
+      "location": "us-west-1",
+      "image": "ghcr.io/YOUR-USER/datum-cnso@sha256:9ee16532f8c52424404b453da0ff7d0644ec2125ece520c2bceb6de66ba6124c",
+      "ready_replicas": 1,
+      "elapsed_seconds": 1.969,
+      "http_status": 200,
+      "body": {
+        "tailf-ncs:output": {
+          "result": "in-sync"
+        }
+      }
+    }
+  ]
+}
